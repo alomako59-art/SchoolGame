@@ -2,120 +2,1298 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Школьные Будни AI 2.5D — Тест запуска</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Школьные Будни AI 2.5D</title>
+<script>const _cw=console.warn;console.warn=(...a)=>{if(String(a[0]).includes('cdn.tailwindcss'))return;_cw(...a)};</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: #0f172a; font-family: sans-serif; color: #fff;
-  }
-  #gameCanvas {
-    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
-  }
-  #hud {
-    position: fixed; top: 10px; left: 10px; z-index: 10;
-    background: rgba(15, 23, 42, 0.85); padding: 8px 14px; border-radius: 10px;
-    font-size: 14px;
-  }
-  #startOverlay {
-    position: fixed; inset: 0; z-index: 9999;
-    background: rgba(2, 6, 23, 0.88);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
-  }
-  #startBox {
-    background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 16px; padding: 24px; max-width: 420px; width: 100%; text-align: center;
-  }
-  #btnStartGame {
-    margin-top: 16px; width: 100%; padding: 14px; font-size: 16px; font-weight: bold;
-    border: none; border-radius: 12px; background: #f59e0b; color: #0f172a;
-    cursor: pointer; touch-action: manipulation;
-  }
-  #btnStartGame:active { background: #fbbf24; }
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body,html{margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;font-family:'Nunito',sans-serif;background:#0f172a}
+#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
+.chat-scroll::-webkit-scrollbar{width:4px;height:4px}
+.chat-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:10px}
+.chat-scroll,#diaryModal>div,#helpModal>div,#miniGameModal>div{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+@keyframes pulseGlow{0%,100%{transform:scale(1);box-shadow:0 0 14px rgba(250,204,21,.65)}50%{transform:scale(1.04);box-shadow:0 0 24px rgba(250,204,21,.95)}}
+.btn-interact-pulse{animation:pulseGlow 1.5s infinite}
+input,textarea{user-select:text!important;-webkit-user-select:text!important}
+body.dialogue-open #mobileJoystickArea,body.dialogue-open #mobileActionZone{opacity:0;pointer-events:none;transition:opacity .2s}
 </style>
 </head>
-<body>
-
+<body class="relative text-slate-800">
 <canvas id="gameCanvas"></canvas>
-<div id="hud">Статус: ожидание запуска | WASD / Стрелки — движение</div>
 
-<div id="startOverlay">
-  <div id="startBox">
-    <h1 style="margin:0 0 8px; font-size:22px;">Школьные Будни AI 2.5D</h1>
-    <p style="margin:0; color:#cbd5e1; font-size:14px;">Проверка запуска игры без блокирующих слоёв.</p>
-    <button id="btnStartGame" type="button">Начать школьный день</button>
+<div class="fixed top-0 left-0 right-0 p-2 sm:p-3 pointer-events-none flex justify-between items-start gap-1.5 z-10">
+  <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[58%] sm:max-w-none">
+    <div class="bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3.5 flex-wrap">
+      <div class="flex items-center gap-1 font-extrabold text-amber-400 text-xs sm:text-sm" title="Репутация"><span>⭐</span><span id="hudRep">50</span></div>
+      <div class="h-4 w-[1px] bg-white/15"></div>
+      <div class="flex items-center gap-1 font-extrabold text-lime-400 text-xs sm:text-sm" title="Рубли"><span>💰</span><span id="hudCoins">65₽</span></div>
+      <div class="h-4 w-[1px] bg-white/15"></div>
+      <div class="flex items-center gap-1 font-extrabold text-orange-300 text-xs sm:text-sm" title="Сытость"><span>🥟</span><span id="hudEnergy">85%</span></div>
+      <div class="h-4 w-[1px] bg-white/15 hidden sm:block"></div>
+      <div class="hidden sm:flex items-center gap-1 font-extrabold text-emerald-400 text-xs sm:text-sm"><span id="hudMoodEmoji">😄</span><span id="hudMood">80%</span></div>
+    </div>
+    <div class="bg-slate-900/80 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1 shadow-lg flex items-center gap-1.5 self-start max-w-full overflow-x-auto">
+      <span class="text-[10px] font-extrabold text-slate-400 uppercase shrink-0">🎒:</span>
+      <div id="inventoryList" class="flex items-center gap-1"></div>
+    </div>
+  </div>
+  <div class="flex flex-col items-center gap-1 pointer-events-none">
+    <div class="pointer-events-auto bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3">
+      <div id="periodBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">🔔 Перемена 1</div>
+      <div class="flex flex-col items-end">
+        <span id="hudClock" class="font-black text-white text-xs sm:text-base leading-none">08:45</span>
+        <span id="hudPeriodTimer" class="text-[9px] sm:text-[10px] font-bold text-slate-400 mt-0.5">38с</span>
+      </div>
+    </div>
+    <div id="suspicionBox" class="hidden pointer-events-none bg-slate-950/90 backdrop-blur-md border border-rose-500/60 rounded-xl px-2.5 py-1 shadow-lg w-44 sm:w-56">
+      <div class="flex justify-between items-center text-[10px] font-black uppercase mb-0.5">
+        <span id="suspicionLabel" class="text-rose-400 truncate">👁️ Учитель видит!</span>
+        <span id="suspicionPercent" class="text-white ml-1">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="suspicionBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-600 transition-all duration-75" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5">
+    <button type="button" id="btnOpenDiary" title="Дневник [Tab]" aria-label="Дневник" class="px-2.5 sm:px-3 h-9 sm:h-10 bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-300/30 rounded-2xl shadow-lg flex items-center gap-1.5 text-xs font-extrabold transition active:scale-95 relative"><span>📓</span><span class="hidden md:inline">Дневник</span><span id="questBadgeDot" class="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5"></span></button>
+    <button type="button" id="btnToggleStealth" title="Красться [Shift]" aria-label="Красться" class="w-9 h-9 sm:w-auto sm:px-3 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs font-extrabold transition active:scale-95"><span id="stealthIcon">👟</span><span id="stealthLabel" class="hidden lg:inline">Обычный шаг</span></button>
+    <button type="button" id="btnToggleSound" title="Звук" aria-label="Звук" class="w-9 h-9 sm:w-10 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center text-sm sm:text-base transition active:scale-95">🔊</button>
+    <button type="button" id="btnToggleHelp" title="Правила" aria-label="Правила" class="hidden sm:flex w-10 h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg items-center justify-center text-base transition active:scale-95">❓</button>
+  </div>
+</div>
+
+<div id="toastContainer" class="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none w-11/12 max-w-md"></div>
+
+<div id="desktopInteractPrompt" class="hidden sm:flex fixed bottom-8 left-1/2 -translate-x-1/2 z-20">
+  <button type="button" id="btnDesktopInteract" class="btn-interact-pulse bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-2xl border-b-4 border-amber-600 shadow-2xl flex items-center gap-2 text-sm transition active:translate-y-0.5">
+    <span id="desktopInteractIcon">💬</span><span id="desktopInteractText">Поговорить</span><span class="bg-amber-600/20 text-amber-950 text-xs px-2 py-0.5 rounded-lg ml-1">[E]</span>
+  </button>
+</div>
+
+<div id="mobileJoystickArea" class="sm:hidden fixed bottom-0 left-0 w-1/2 h-44 z-20 touch-none">
+  <div id="mobileJoystickBase" class="absolute bottom-6 left-6 w-24 h-24 rounded-full bg-slate-900/45 backdrop-blur-sm border-2 border-white/25 flex items-center justify-center pointer-events-none transition-opacity">
+    <div id="mobileJoystickKnob" class="w-10 h-10 rounded-full bg-white/85 shadow-lg border border-slate-300"></div>
+  </div>
+</div>
+
+<div id="mobileActionZone" class="sm:hidden fixed bottom-6 right-5 z-20 flex flex-col items-end gap-3">
+  <button type="button" id="btnMobileSprint" aria-label="Рывок" class="w-12 h-12 rounded-full bg-slate-900/75 active:bg-sky-500 text-white border-2 border-white/25 shadow-xl flex items-center justify-center text-lg font-black backdrop-blur-sm transition">⚡</button>
+  <button type="button" id="btnMobileAction" class="h-16 px-4 min-w-[4.5rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md">
+    <span id="mobileActionIcon" class="text-xl leading-none">👀</span>
+    <span id="mobileActionLabel" class="text-[10px] font-black uppercase mt-1 tracking-tight">Осмотр</span>
+  </button>
+</div>
+
+<div id="dialogueDock" class="hidden fixed bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 w-[96%] max-w-3xl z-30 transition-all duration-200">
+  <div class="bg-slate-900/92 backdrop-blur-xl text-white rounded-3xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.7)] overflow-hidden flex flex-col">
+    <div id="dlgHeader" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 flex items-center justify-between gap-2 border-b border-white/10">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="dlgAvatar" class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-xl shrink-0">👩‍🏫</div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h2 id="dlgName" class="font-black text-sm sm:text-base leading-none truncate">Марья Ивановна</h2>
+            <span id="dlgActivityBadge" class="text-[10px] font-extrabold bg-black/35 px-2 py-0.5 rounded-full shrink-0">У доски</span>
+          </div>
+          <p id="dlgRole" class="text-[11px] text-white/80 font-semibold truncate mt-0.5">Учительница математики</p>
+        </div>
+      </div>
+      <div id="dlgSpecialActions" class="hidden flex items-center gap-1.5 shrink-0"></div>
+      <button type="button" id="btnCloseDialogue" aria-label="Закрыть" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-base transition active:scale-95 shrink-0" title="[Esc]">✕</button>
+    </div>
+    <div id="chatMessages" class="max-h-32 sm:max-h-40 overflow-y-auto px-3.5 py-2 space-y-2 chat-scroll text-xs sm:text-sm"></div>
+    <div id="quickReplies" class="px-3 py-1.5 bg-slate-950/45 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto chat-scroll"></div>
+    <form id="chatForm" class="p-2 sm:px-3 sm:py-2 bg-slate-950/65 border-t border-white/10 flex items-center gap-2">
+      <input type="text" id="chatInput" placeholder="Напиши реплику..." autocomplete="off" class="flex-1 bg-white/10 hover:bg-white/15 focus:bg-slate-800 text-white placeholder-slate-400 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border border-white/15 focus:border-amber-400 outline-none transition">
+      <button type="submit" id="btnSendChat" class="bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition active:scale-95 flex items-center gap-1 shrink-0"><span>Сказать</span><span>➤</span></button>
+    </form>
+  </div>
+</div>
+
+<div id="diaryModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-5 shadow-2xl border border-white/15 max-h-[88dvh] overflow-y-auto chat-scroll">
+    <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">📓</span>
+        <div><h2 class="text-lg sm:text-xl font-black">Школьный Дневник</h2><p class="text-xs text-slate-400 font-semibold">Успеваемость, квесты и расписание</p></div>
+      </div>
+      <button type="button" id="btnCloseDiary" aria-label="Закрыть" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 mb-4">
+      <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center"><div class="text-[11px] text-slate-400 font-bold">📐 Математика</div><div id="diaryMathGrade" class="text-2xl font-black text-sky-400 mt-0.5">4</div></div>
+      <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center"><div class="text-[11px] text-slate-400 font-bold">🏀 Физ-ра</div><div id="diaryPeGrade" class="text-2xl font-black text-emerald-400 mt-0.5">4</div></div>
+      <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center"><div class="text-[11px] text-slate-400 font-bold">👔 Поведение</div><div id="diaryBehaviorGrade" class="text-2xl font-black text-amber-400 mt-0.5">5</div></div>
+    </div>
+    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">🎯 Активные задания:</h3>
+    <div id="diaryQuestsList" class="space-y-2 mb-4"></div>
+    <div class="bg-indigo-950/40 border border-indigo-400/20 rounded-2xl p-3 text-xs text-slate-300 space-y-1">
+      <div class="font-black text-indigo-300 mb-1">🔔 Расписание:</div>
+      <div>1. <b>Перемена 1</b> — знакомство, буфет</div>
+      <div>2. <b>Урок 1: Математика</b> — сиди за партой или решай у доски</div>
+      <div>3. <b>Большая перемена</b> — осторожно с Директором!</div>
+      <div>4. <b>Урок 2: Физкультура</b> — беги в Спортзал!</div>
+    </div>
+  </div>
+</div>
+
+<div id="miniGameModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+  <div class="bg-slate-900 text-white max-w-md w-full rounded-3xl p-5 shadow-2xl border border-white/15 text-center">
+    <div id="mgIcon" class="text-4xl mb-2">📐</div>
+    <h3 id="mgTitle" class="text-xl font-black mb-1">Задача</h3>
+    <p id="mgDesc" class="text-xs sm:text-sm text-slate-300 mb-4">Реши!</p>
+    <div id="mgContent" class="mb-4"></div>
+    <button type="button" id="btnCloseMiniGame" class="w-full py-2.5 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-xs text-slate-300">Отмена</button>
+  </div>
+</div>
+
+<div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/15 text-center">
+    <div class="w-14 h-14 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2.5">🏫</div>
+    <h1 class="text-xl sm:text-2xl font-black text-white mb-1">Школьные Будни AI <span class="text-amber-400">2.5D</span></h1>
+    <p class="text-slate-300 font-semibold text-xs sm:text-sm mb-4">Живые перемены, строгий Директор, мини-игры и ИИ-персонажи!</p>
+    <div class="bg-slate-950/70 rounded-2xl p-3.5 text-left space-y-2 mb-5 border border-white/10 text-xs text-slate-200">
+      <div>🕹️ <b>Управление:</b> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">WASD</kbd>, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">E</kbd> — действие, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Shift</kbd> — стелс, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Tab</kbd> — дневник</div>
+      <div>🎉 <b>Перемены:</b> NPC болтают, пускают самолётики, трясут автомат.</div>
+      <div>👁️ <b>Следи за глазами!</b> На математике — за партой, на перемене — не беги перед Директором.</div>
+    </div>
+    <button type="button" id="btnStartGame" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base py-3 rounded-2xl shadow-lg border-b-4 border-orange-700 transition active:translate-y-0.5 cursor-pointer">Начать школьный день 🚀</button>
   </div>
 </div>
 
 <script>
-(function () {
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const hud = document.getElementById('hud');
-  const overlay = document.getElementById('startOverlay');
-  const btnStart = document.getElementById('btnStartGame');
+(()=>{
+'use strict';
 
-  let started = false;
-  const player = { x: 240, y: 200, speed: 220 };
-  const keys = {};
+const CFG={
+  PLAYER_SPEED:235,
+  PLAYER_RADIUS:17,
+  INTERACT_RADIUS:95,
+  VISION_SPOT_STEALTH:45,
+  VISION_SPOT_RUN:85,
+  SUSPICION_DECAY:38,
+  REP_MIN:0,
+  REP_MAX:100,
+  COST_VENDING:25,
+  COST_PIE:20,
+  MAX_INVENTORY:5,
+  CAUGHT_COOLDOWN:6
+};
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+class SoundEffects{
+  constructor(){this.enabled=true;this.ctx=null;this.lastStepTime=0;this.lastBlipTime=0}
+  init(){
+    if(!this.ctx){
+      const A=window.AudioContext||window.webkitAudioContext;
+      if(A)this.ctx=new A();
+    }
+    if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});
   }
-  window.addEventListener('resize', resize);
-  resize();
+  playStep(mode='normal'){
+    if(!this.enabled||!this.ctx)return;
+    const now=this.ctx.currentTime;
+    const interval=mode==='stealth'?0.45:(mode==='sprint'?0.19:0.27);
+    if(now-this.lastStepTime<interval)return;
+    this.lastStepTime=now;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type='triangle';
+    o.frequency.setValueAtTime(mode==='stealth'?80:125+Math.random()*25,now);
+    o.frequency.exponentialRampToValueAtTime(40,now+0.05);
+    g.gain.setValueAtTime(mode==='stealth'?0.02:0.05,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.05);
+    o.connect(g);g.connect(this.ctx.destination);
+    o.start(now);o.stop(now+0.055);
+  }
+  playTypeBlip(pitch=520){
+    if(!this.enabled||!this.ctx)return;
+    const now=this.ctx.currentTime;
+    if(now-this.lastBlipTime<0.045)return;
+    this.lastBlipTime=now;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(pitch+(Math.random()-0.5)*65,now);
+    g.gain.setValueAtTime(0.032,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.035);
+    o.connect(g);g.connect(this.ctx.destination);
+    o.start(now);o.stop(now+0.04);
+  }
+  playSchoolBell(){
+    if(!this.enabled||!this.ctx)return;
+    const now=this.ctx.currentTime;
+    for(let i=0;i<12;i++){
+      const t=now+i*0.065;
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(i%2===0?880:1046,t);
+      g.gain.setValueAtTime(0.055,t);
+      g.gain.exponentialRampToValueAtTime(0.003,t+0.055);
+      o.connect(g);g.connect(this.ctx.destination);
+      o.start(t);o.stop(t+0.06);
+    }
+  }
+  playAlert(){
+    if(!this.enabled||!this.ctx)return;
+    const now=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(350,now);
+    o.frequency.linearRampToValueAtTime(210,now+0.24);
+    g.gain.setValueAtTime(0.08,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.25);
+    o.connect(g);g.connect(this.ctx.destination);
+    o.start(now);o.stop(now+0.26);
+  }
+  playReward(){
+    if(!this.enabled||!this.ctx)return;
+    const now=this.ctx.currentTime;
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+      const t=now+i*0.07;
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o.type='triangle';
+      o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.075,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+      o.connect(g);g.connect(this.ctx.destination);
+      o.start(t);o.stop(t+0.16);
+    });
+  }
+  playCoin(){
+    if(!this.enabled||!this.ctx)return;
+    const now=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(987,now);
+    o.frequency.setValueAtTime(1318,now+0.07);
+    g.gain.setValueAtTime(0.07,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.2);
+    o.connect(g);g.connect(this.ctx.destination);
+    o.start(now);o.stop(now+0.21);
+  }
+}
+const sfx=new SoundEffects();
 
-  function startGame() {
-    started = true;
-    overlay.style.display = 'none';
-    hud.textContent = 'Игра запущена! Управляй персонажем (WASD / Стрелки)';
-    console.log('Игра успешно запущена');
+const WORLD_W=1800,WORLD_H=1200,WALL_HEIGHT=44;
+const ROOMS=[
+  {id:'classroom',name:'Кабинет Математики №24',x:60,y:60,w:620,h:460,texKey:'wood',icon:'📐'},
+  {id:'canteen',name:'Школьный Буфет',x:1120,y:60,w:620,h:460,texKey:'canteenTile',icon:'🥟'},
+  {id:'corridor',name:'Главный Коридор',x:60,y:520,w:1680,h:300,texKey:'corridor',icon:'🏫'},
+  {id:'lounge',name:'Зона Отдыха',x:60,y:820,w:860,h:320,texKey:'lounge',icon:'🛋️'},
+  {id:'gym',name:'Спортзал',x:920,y:820,w:820,h:320,texKey:'gym',icon:'🏀'}
+];
+const OBSTACLES=[
+  {x:40,y:40,w:1720,h:20,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:40,y:1140,w:1720,h:20,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:40,y:40,w:20,h:1120,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:1740,y:40,w:20,h:1120,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:680,y:60,w:440,h:460,type:'wall_block',zHeight:WALL_HEIGHT,label:'Кабинет Директора',blocksVision:true},
+  {x:60,y:510,w:420,h:20,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:620,y:510,w:60,h:20,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:1120,y:510,w:80,h:20,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:1360,y:510,w:380,h:20,type:'wall',zHeight:WALL_HEIGHT,blocksVision:true},
+  {x:160,y:60,w:260,h:14,type:'board',zHeight:36,label:'∫ x² dx = x³/3 + C',blocksVision:false},
+  {x:140,y:125,w:130,h:52,type:'desk_teacher',zHeight:22,blocksVision:false},
+  {x:140,y:240,w:110,h:48,type:'desk',zHeight:18,blocksVision:false},
+  {x:310,y:240,w:110,h:48,type:'desk',zHeight:18,blocksVision:false},
+  {x:480,y:240,w:110,h:48,type:'desk',zHeight:18,blocksVision:false},
+  {x:140,y:350,w:110,h:48,type:'desk',zHeight:18,blocksVision:false},
+  {x:310,y:350,w:110,h:48,type:'desk',zHeight:18,isPlayerDesk:true,blocksVision:false},
+  {x:480,y:350,w:110,h:48,type:'desk',zHeight:18,blocksVision:false},
+  {x:1420,y:130,w:260,h:62,type:'counter',zHeight:24,label:'БУФЕТ • ГОРЯЧЕЕ',blocksVision:false},
+  {x:1200,y:280,w:90,h:90,type:'round_table',zHeight:18,blocksVision:false},
+  {x:1420,y:320,w:90,h:90,type:'round_table',zHeight:18,blocksVision:false},
+  {x:1600,y:280,w:90,h:90,type:'round_table',zHeight:18,blocksVision:false},
+  {x:720,y:525,w:360,h:36,type:'lockers',zHeight:38,blocksVision:true},
+  {x:120,y:860,w:72,h:55,type:'vending',zHeight:40,label:'🥤 SODA',blocksVision:true},
+  {x:250,y:960,w:160,h:58,type:'sofa',zHeight:16,blocksVision:false},
+  {x:470,y:920,w:54,h:54,type:'beanbag',zHeight:12,color:'#f43f5e',blocksVision:false},
+  {x:560,y:980,w:54,h:54,type:'beanbag',zHeight:12,color:'#8b5cf6',blocksVision:false},
+  {x:660,y:910,w:54,h:54,type:'beanbag',zHeight:12,color:'#f59e0b',blocksVision:false},
+  {x:1050,y:850,w:150,h:36,type:'pullup_bar',zHeight:44,label:'ТУРНИК',blocksVision:false},
+  {x:1320,y:940,w:180,h:90,type:'gym_mat',zHeight:10,label:'МАТЫ',blocksVision:false},
+  {x:1580,y:860,w:120,h:45,type:'trophy_case',zHeight:36,label:'🏆 КУБКИ',blocksVision:true}
+];
+const PLANTS=[{x:90,y:90},{x:645,y:90},{x:1155,y:90},{x:1705,y:90},{x:95,y:1090},{x:1705,y:1090}];
+const INTERACTIVE_SPOTS=[
+  {id:'my_desk',x:365,y:422,radius:52,icon:'🪑',label:'Своя парта'},
+  {id:'chalkboard',x:290,y:95,radius:68,icon:'📐',label:'Решить у доски'},
+  {id:'vending_machine',x:156,y:935,radius:62,icon:'🥤',label:'Автомат (25₽)'},
+  {id:'lockers_spot',x:900,y:585,radius:75,icon:'🔐',label:'Шкафчики'},
+  {id:'pullup_spot',x:1125,y:905,radius:68,icon:'💪',label:'Турник'}
+];
+
+const staticFloorCanvas=document.createElement('canvas');
+staticFloorCanvas.width=WORLD_W;staticFloorCanvas.height=WORLD_H;
+function buildStaticFloorCache(){
+  const sCtx=staticFloorCanvas.getContext('2d');
+  const textures={};
+  const woodC=document.createElement('canvas');woodC.width=128;woodC.height=128;
+  const wCtx=woodC.getContext('2d');wCtx.fillStyle='#e7cfa8';wCtx.fillRect(0,0,128,128);
+  for(let r=0;r<4;r++){
+    wCtx.fillStyle=r%2===0?'#dfc296':'#e9d3b0';wCtx.fillRect(0,r*32,128,31);
+    wCtx.strokeStyle='rgba(120,53,15,.22)';wCtx.strokeRect(r%2===0?0:-32,r*32,64,32);wCtx.strokeRect(r%2===0?64:32,r*32,64,32);
+  }
+  textures.wood=sCtx.createPattern(woodC,'repeat');
+  const tileC=document.createElement('canvas');tileC.width=80;tileC.height=80;const tCtx=tileC.getContext('2d');
+  tCtx.fillStyle='#fef3c7';tCtx.fillRect(0,0,80,80);tCtx.fillStyle='#fde68a';tCtx.fillRect(0,0,40,40);tCtx.fillRect(40,40,40,40);
+  textures.canteenTile=sCtx.createPattern(tileC,'repeat');
+  const corrC=document.createElement('canvas');corrC.width=96;corrC.height=96;const cCtx=corrC.getContext('2d');
+  cCtx.fillStyle='#e2e8f0';cCtx.fillRect(0,0,96,96);cCtx.strokeStyle='#cbd5e1';cCtx.lineWidth=2;cCtx.strokeRect(0,0,48,48);cCtx.strokeRect(48,48,48,48);
+  cCtx.fillStyle='#94a3b8';cCtx.fillRect(14,16,3,3);cCtx.fillRect(68,72,3,3);
+  textures.corridor=sCtx.createPattern(corrC,'repeat');
+  const loungeC=document.createElement('canvas');loungeC.width=64;loungeC.height=64;const lCtx=loungeC.getContext('2d');
+  lCtx.fillStyle='#dcfce7';lCtx.fillRect(0,0,64,64);lCtx.fillStyle='rgba(22,163,74,.08)';lCtx.fillRect(0,0,32,32);lCtx.fillRect(32,32,32,32);
+  textures.lounge=sCtx.createPattern(loungeC,'repeat');
+  const gymC=document.createElement('canvas');gymC.width=96;gymC.height=96;const gCtx=gymC.getContext('2d');
+  gCtx.fillStyle='#fed7aa';gCtx.fillRect(0,0,96,96);gCtx.strokeStyle='rgba(234,88,12,.2)';gCtx.strokeRect(0,0,96,32);gCtx.strokeRect(0,32,96,32);gCtx.strokeRect(0,64,96,32);
+  textures.gym=sCtx.createPattern(gymC,'repeat');
+  ROOMS.forEach(room=>{
+    sCtx.fillStyle=textures[room.texKey]||'#e2e8f0';sCtx.fillRect(room.x,room.y,room.w,room.h);
+    const grad=sCtx.createLinearGradient(room.x,room.y,room.x,room.y+26);
+    grad.addColorStop(0,'rgba(15,23,42,.24)');grad.addColorStop(1,'rgba(15,23,42,0)');
+    sCtx.fillStyle=grad;sCtx.fillRect(room.x,room.y,room.w,26);
+    sCtx.font='900 20px Nunito,sans-serif';sCtx.fillStyle='rgba(15,23,42,.16)';sCtx.textAlign='center';
+    sCtx.fillText(`${room.icon} ${room.name.toUpperCase()}`,room.x+room.w/2,room.y+room.h/2);
+  });
+  sCtx.strokeStyle='rgba(255,255,255,.75)';sCtx.lineWidth=4;sCtx.strokeRect(960,850,740,260);
+  sCtx.beginPath();sCtx.arc(1330,980,55,0,Math.PI*2);sCtx.stroke();
+}
+buildStaticFloorCache();
+
+const ITEMS_DB={
+  'Пирожок с повидлом':{name:'Пирожок с повидлом',icon:'🥟',desc:'+25% сытости и +15% настроения'},
+  'Сосиска в тесте':{name:'Сосиска в тесте',icon:'🌭',desc:'+35% сытости и +20% настроения'},
+  'Шпаргалка по алгебре':{name:'Шпаргалка по алгебре',icon:'📝',desc:'+1 к оценке по математике!'},
+  'Газировка «Школьная»':{name:'Газировка «Школьная»',icon:'🥤',desc:'Бодрит и даёт +15% настроения'},
+  'Жвачка по секрету':{name:'Жвачка по секрету',icon:'🍬',desc:'+10% настроения и +5⭐ репутации'}
+};
+
+const SCHEDULE_PHASES=[
+  {id:'break1',name:'🔔 Перемена 1',duration:38,isLesson:false,lessonType:'none',badgeClass:'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',announce:'Перемена! Макс у автомата, Директор вышел в коридор.'},
+  {id:'lesson_math',name:'📐 Урок 1: Математика',duration:50,isLesson:true,lessonType:'math',badgeClass:'bg-rose-500/25 text-rose-300 border-rose-400/40',announce:'Звонок на Математику! Садись за свою парту!'},
+  {id:'break2',name:'🍔 Большая Перемена',duration:42,isLesson:false,lessonType:'none',badgeClass:'bg-amber-500/20 text-amber-300 border-amber-400/30',announce:'Большая перемена! Осторожно, Директор патрулирует!'},
+  {id:'lesson_pe',name:'🏀 Урок 2: Физ-ра',duration:48,isLesson:true,lessonType:'pe',badgeClass:'bg-sky-500/25 text-sky-300 border-sky-400/40',announce:'Звонок на Физкультуру! Беги в Спортзал!'}
+];
+
+const QUESTS=[
+  {id:'q_cheat',title:'Достать шпаргалку у Димона',reward:'+10⭐ и +25₽',done:false},
+  {id:'q_board',title:'Решить пример у доски в классе',reward:'+1 по Математике',done:false},
+  {id:'q_pie',title:'Купить перекус у Тёти Зины',reward:'+15⭐ репутации',done:false},
+  {id:'q_pullup',title:'Подтянуться на турнике в спортзале',reward:'+1 по Физ-ре',done:false}
+];
+
+const NPCS=[
+  {id:'teacher',name:'Марья Ивановна',role:'Учительница математики',avatar:'👩‍🏫',voicePitch:620,headerGradient:'from-rose-600/90 to-red-700/90',bodyColor:'#be123c',hairColor:'#94a3b8',x:210,y:205,homeX:210,homeY:205,hasVision:true,visionAngle:Math.PI/2,visionRange:330,visionFov:0.72,aiTimer:0,activityText:'Проверяет тетради',speechBubble:'',speechTimer:0,personality:'Строгая, но справедливая учительница математики.',quickReplies:['Здравствуйте, Марья Ивановна!','Можно выйти к доске?','Какое домашнее задание?'],fallbackReplies:['Садись за парту и повтори интегралы!','Дисциплина — залог пятёрки!'],history:[]},
+  {id:'director',name:'Борис Сергеевич',role:'Директор школы',avatar:'👔',voicePitch:320,headerGradient:'from-slate-700/95 to-slate-900/95',bodyColor:'#1e293b',hairColor:'#cbd5e1',x:860,y:650,homeX:860,homeY:650,hasVision:true,visionAngle:0,visionRange:320,visionFov:0.65,aiTimer:0,activityText:'Следит за порядком',speechBubble:'',speechTimer:0,personality:'Солидный директор. Не терпит беготни!',quickReplies:['Добрый день, Борис Сергеевич!','Я иду шагом, не бегаю!','Школа выглядит отлично!'],fallbackReplies:['В коридоре не бегать! Школа — храм знаний.','Рад видеть примерного ученика.'],history:[]},
+  {id:'nerd',name:'Димон',role:'Отличник и мастер шпор',avatar:'🤓',voicePitch:560,headerGradient:'from-blue-600/90 to-cyan-600/90',bodyColor:'#0284c7',hairColor:'#451a03',x:365,y:315,homeX:365,homeY:315,hasVision:false,aiTimer:1.5,activityText:'Зубрит конспект',speechBubble:'',speechTimer:0,personality:'Умный очкарик-отличник. Может дать шпаргалку.',quickReplies:['Димон, дай шпаргалку!','Что будет на контрольной?','Держи пятюню!'],fallbackReplies:['Тсс, держи шпаргалку, только не спались!','Я уже все задачи со звёздочкой прорешал.'],history:[]},
+  {id:'bully',name:'Макс',role:'Главный приколист',avatar:'😎',voicePitch:410,headerGradient:'from-purple-600/90 to-indigo-700/90',bodyColor:'#7e22ce',hairColor:'#1e293b',x:225,y:900,homeX:225,homeY:900,hasVision:false,aiTimer:0.7,activityText:'Трясёт автомат 🥤',speechBubble:'',speechTimer:0,personality:'Весёлый хулиган. Трясёт автомат и пускает самолётики.',quickReplies:['Здарова, Макс!','Запусти самолётик!','Угости жвачкой!'],fallbackReplies:['Йоу, чел! Автомат почти сдался!','Главное — не попадайся директору!'],history:[]},
+  {id:'gossip',name:'Алина',role:'Модница и блогерша',avatar:'💅',voicePitch:680,headerGradient:'from-pink-500/90 to-rose-500/90',bodyColor:'#ec4899',hairColor:'#facc15',x:780,y:600,homeX:780,homeY:600,hasVision:false,aiTimer:2.1,activityText:'Делает селфи 📸',speechBubble:'',speechTimer:0,personality:'Королева сплетен. Снимает кружочки у шкафчиков.',quickReplies:['Топовый прикид!','Какие сплетни?','Снимем тикток?'],fallbackReplies:['Омайгад, Макс опять сломал автомат?!','У тебя стопроцентный вайб!'],history:[]},
+  {id:'cook',name:'Тётя Зина',role:'Хозяйка буфета',avatar:'👩‍🍳',voicePitch:490,headerGradient:'from-amber-500/90 to-orange-600/90',bodyColor:'#d97706',hairColor:'#f8fafc',x:1550,y:230,homeX:1550,homeY:230,hasVision:false,aiTimer:0,activityText:'Печёт пирожки 🥟',speechBubble:'',speechTimer:0,personality:'Добрая буфетчица. Называет игрока «касатик».',quickReplies:['Что вкусного?','Можно пирожок?','Вы лучшая!'],fallbackReplies:['Кушай хорошо, касатик, пятёрки сами придут!','Свежие пирожки с повидлом, налетай!'],history:[]},
+  {id:'pe_teacher',name:'Виктор Петрович',role:'Физрук со свистком',avatar:'🏃‍♂️',voicePitch:380,headerGradient:'from-emerald-600/90 to-teal-700/90',bodyColor:'#059669',hairColor:'#334155',x:1240,y:920,homeX:1240,homeY:920,hasVision:true,visionAngle:Math.PI,visionRange:310,visionFov:0.65,aiTimer:0,activityText:'Делает приседания',speechBubble:'',speechTimer:0,personality:'Бодрый физрук. Принимает нормативы на турнике.',quickReplies:['Физкульт-привет!','Готов сдать норматив!','Как накачать бицепс?'],fallbackReplies:['Фьють! Раз-два, выше подбородок, чемпион!','В здоровом теле — здоровый дух!'],history:[]}
+];
+
+const gameState={
+  started:false,
+  player:{x:365,y:422,radius:CFG.PLAYER_RADIUS,speed:CFG.PLAYER_SPEED,stealthMode:false,sprintMode:false,walkCycle:0},
+  reputation:50,coins:65,energy:85,mood:80,
+  grades:{math:4,pe:4,behavior:5},
+  suspicion:0,caughtCooldown:0,
+  inventory:[{...ITEMS_DB['Газировка «Школьная»']}],
+  gameMinutes:8*60+45,phaseIndex:0,phaseTimer:SCHEDULE_PHASES[0].duration,
+  activeNpc:null,nearbyTarget:null,
+  isDialogueOpen:false,isMiniGameOpen:false,isGenerating:false,
+  keys:{},joystick:{active:false,dx:0,dy:0},paperPlanes:[]
+};
+
+const apiKey=""; // ← вставь Gemini ключ, если нужен AI
+const GEMINI_MODEL="gemini-2.5-flash";
+
+function showToast(msg,tone='info'){
+  const cont=document.getElementById('toastContainer');
+  if(!cont)return;
+  const el=document.createElement('div');
+  const tones={
+    info:'bg-slate-900/95 text-white border-white/20',
+    good:'bg-emerald-950/95 text-emerald-200 border-emerald-400/40',
+    warn:'bg-rose-950/95 text-rose-200 border-rose-400/50'
+  };
+  el.className=`${tones[tone]||tones.info} border px-3.5 py-2 rounded-2xl shadow-xl text-xs font-extrabold transition-all duration-300`;
+  el.textContent=msg;
+  cont.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300);},2600);
+}
+
+function completeQuest(id){
+  const q=QUESTS.find(item=>item.id===id);
+  if(!q||q.done)return;
+  q.done=true;
+  sfx.playReward();
+  showToast(`🎯 Задание выполнено: ${q.title} (${q.reward})`,'good');
+  if(id==='q_cheat'){gameState.reputation=Math.min(CFG.REP_MAX,gameState.reputation+10);gameState.coins+=25;}
+  if(id==='q_board'){gameState.grades.math=Math.min(5,gameState.grades.math+1);}
+  if(id==='q_pie'){gameState.reputation=Math.min(CFG.REP_MAX,gameState.reputation+15);}
+  if(id==='q_pullup'){gameState.grades.pe=Math.min(5,gameState.grades.pe+1);}
+  updateHud();
+}
+
+function addItemToInventory(itemName){
+  const item=ITEMS_DB[itemName];
+  if(!item)return false;
+  if(gameState.inventory.length>=CFG.MAX_INVENTORY){
+    showToast('🎒 Рюкзак полон!','warn');
+    return false;
+  }
+  gameState.inventory.push({...item});
+  if(itemName==='Шпаргалка по алгебре')completeQuest('q_cheat');
+  if(itemName==='Жвачка по секрету')gameState.reputation=Math.min(CFG.REP_MAX,gameState.reputation+5);
+  updateHud();
+  return true;
+}
+
+function useItem(index){
+  const item=gameState.inventory[index];
+  if(!item)return;
+  if(item.name==='Пирожок с повидлом'){
+    gameState.energy=Math.min(100,gameState.energy+25);
+    gameState.mood=Math.min(100,gameState.mood+15);
+  }else if(item.name==='Сосиска в тесте'){
+    gameState.energy=Math.min(100,gameState.energy+35);
+    gameState.mood=Math.min(100,gameState.mood+20);
+  }else if(item.name==='Газировка «Школьная»'){
+    gameState.mood=Math.min(100,gameState.mood+15);
+    gameState.energy=Math.min(100,gameState.energy+10);
+  }else if(item.name==='Жвачка по секрету'){
+    gameState.mood=Math.min(100,gameState.mood+10);
+    gameState.reputation=Math.min(CFG.REP_MAX,gameState.reputation+5);
+  }else if(item.name==='Шпаргалка по алгебре'){
+    gameState.grades.math=Math.min(5,gameState.grades.math+1);
+    showToast('📝 Использовал шпаргалку: +1 к Математике!','good');
+  }
+  sfx.playReward();
+  gameState.inventory.splice(index,1);
+  updateHud();
+}
+
+function updateHud(){
+  document.getElementById('hudRep').textContent=gameState.reputation;
+  document.getElementById('hudCoins').textContent=`${gameState.coins}₽`;
+  document.getElementById('hudEnergy').textContent=`${Math.round(gameState.energy)}%`;
+  const m=Math.round(gameState.mood);
+  const moodEl=document.getElementById('hudMood');
+  const emojiEl=document.getElementById('hudMoodEmoji');
+  if(moodEl)moodEl.textContent=`${m}%`;
+  if(emojiEl)emojiEl.textContent=m>=70?'😄':(m>=40?'🙂':'😒');
+
+  const invEl=document.getElementById('inventoryList');
+  invEl.innerHTML='';
+  if(!gameState.inventory.length){
+    invEl.innerHTML='<span class="text-[11px] text-slate-400">Пусто</span>';
+  }else{
+    gameState.inventory.forEach((it,idx)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.title=`${it.name}: ${it.desc} (нажми, чтобы использовать)`;
+      btn.className='px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer';
+      btn.innerHTML=`<span>${it.icon}</span><span>${it.name.split(' ')[0]}</span>`;
+      btn.onclick=()=>useItem(idx);
+      invEl.appendChild(btn);
+    });
   }
 
-  btnStart.addEventListener('click', startGame);
-  btnStart.addEventListener('touchend', function (e) {
-    e.preventDefault();
-    startGame();
-  }, { passive: false });
+  const mins=Math.floor(gameState.gameMinutes);
+  const hh=String(Math.floor(mins/60)%24).padStart(2,'0');
+  const mm=String(mins%60).padStart(2,'0');
+  document.getElementById('hudClock').textContent=`${hh}:${mm}`;
+  document.getElementById('hudPeriodTimer').textContent=`${Math.max(0,Math.ceil(gameState.phaseTimer))}с`;
 
-  window.addEventListener('keydown', function (e) { keys[e.code] = true; });
-  window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+  const phase=SCHEDULE_PHASES[gameState.phaseIndex];
+  const badge=document.getElementById('periodBadge');
+  badge.textContent=phase.name;
+  badge.className=`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide border whitespace-nowrap ${phase.badgeClass}`;
 
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
+  const dot=document.getElementById('questBadgeDot');
+  if(dot)dot.classList.toggle('hidden',QUESTS.every(q=>q.done));
+}
 
-    if (started) {
-      let dx = 0, dy = 0;
-      if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
-      if (dx || dy) {
-        const len = Math.hypot(dx, dy);
-        player.x += (dx / len) * player.speed * dt;
-        player.y += (dy / len) * player.speed * dt;
+function localFallback(npc,userMessage,isCaughtEvent=false){
+  const m=(userMessage||'').toLowerCase();
+  let reply=npc.fallbackReplies[Math.floor(Math.random()*npc.fallbackReplies.length)];
+  let gift="";
+  if(isCaughtEvent){
+    reply=npc.id==='director'?'Опять бегаешь по коридору?! Шагом марш и веди себя прилично!':'Не нарушай правила на уроке, садись на место!';
+  }else if(npc.id==='nerd'&&(m.includes('шпор')||m.includes('шпаргал'))){
+    reply="Тсс, держи шпаргалку по алгебре! Только не свети перед Марьей Ивановной!";
+    gift="Шпаргалка по алгебре";
+  }else if(npc.id==='bully'&&m.includes('жвач')){
+    reply="На, держи жвачку, бро! Только фантик под парту не кидай.";
+    gift="Жвачка по секрету";
+  }
+  return {reply,reputationDelta:isCaughtEvent?-4:1,coinsDelta:0,giftItem:gift};
+}
+
+async function fetchGeminiDialogue(npc,userMessage,isCaughtEvent=false){
+  if(!apiKey)return localFallback(npc,userMessage,isCaughtEvent);
+  try{
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+    const phase=SCHEDULE_PHASES[gameState.phaseIndex];
+    const invText=gameState.inventory.map(i=>i.name).join(', ')||'пусто';
+    const systemPrompt=`Ты персонаж игры про российскую школу. Имя: ${npc.name}, роль: ${npc.role}. Характер: ${npc.personality}. Сейчас фаза дня: ${phase.name}. У игрока в рюкзаке: ${invText}, репутация: ${gameState.reputation}. Отвечай коротко, живо и по-русски (1-2 предложения), без markdown-блоков.`;
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:systemPrompt}]},
+        contents:[{role:'user',parts:[{text:userMessage||(isCaughtEvent?'Игрок попался на нарушении правил!':'Привет!')}]}]
+      })
+    });
+    if(!res.ok)return localFallback(npc,userMessage,isCaughtEvent);
+    const data=await res.json();
+    const text=data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if(!text)return localFallback(npc,userMessage,isCaughtEvent);
+    return {reply:text,reputationDelta:isCaughtEvent?-4:1,coinsDelta:0,giftItem:''};
+  }catch(_){
+    return localFallback(npc,userMessage,isCaughtEvent);
+  }
+}
+
+function appendChatBubble(sender,text,isPlayer=false){
+  const box=document.getElementById('chatMessages');
+  const row=document.createElement('div');
+  row.className=`flex ${isPlayer?'justify-end':'justify-start'}`;
+  const bubble=document.createElement('div');
+  bubble.className=`max-w-[82%] px-3 py-1.5 rounded-2xl font-semibold ${isPlayer?'bg-amber-400 text-slate-950 rounded-br-sm':'bg-white/12 text-white rounded-bl-sm'}`;
+  bubble.innerHTML=`<span class="block text-[10px] opacity-75 font-extrabold">${sender}</span><span>${text}</span>`;
+  row.appendChild(bubble);
+  box.appendChild(row);
+  box.scrollTop=box.scrollHeight;
+}
+
+function renderQuickReplies(npc){
+  const qr=document.getElementById('quickReplies');
+  qr.innerHTML='';
+  (npc.quickReplies||[]).forEach(txt=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-100 whitespace-nowrap shrink-0 cursor-pointer';
+    b.textContent=txt;
+    b.onclick=()=>handleSendDialogue(txt);
+    qr.appendChild(b);
+  });
+}
+
+function renderSpecialActions(npc){
+  const wrap=document.getElementById('dlgSpecialActions');
+  wrap.innerHTML='';
+  if(npc.id==='cook'){
+    wrap.classList.remove('hidden');
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black cursor-pointer';
+    b.textContent=`🥟 Пирожок (${CFG.COST_PIE}₽)`;
+    b.onclick=()=>{
+      if(gameState.coins<CFG.COST_PIE){showToast('Не хватает рублей на пирожок!','warn');return;}
+      gameState.coins-=CFG.COST_PIE;
+      sfx.playCoin();
+      addItemToInventory('Пирожок с повидлом');
+      completeQuest('q_pie');
+      appendChatBubble(npc.name,'Держи горячий пирожок, касатик! Уплетай за обе щёки.',false);
+      updateHud();
+    };
+    wrap.appendChild(b);
+  }else if(npc.id==='bully'){
+    wrap.classList.remove('hidden');
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='px-2.5 py-1 rounded-xl bg-purple-400 hover:bg-purple-300 text-slate-950 text-[11px] font-black cursor-pointer';
+    b.textContent='✈️ Самолётик';
+    b.onclick=()=>{
+      const ang=Math.random()*Math.PI*2;
+      gameState.paperPlanes.push({x:npc.x,y:npc.y,vx:Math.cos(ang)*190,vy:Math.sin(ang)*190,life:2.6});
+      appendChatBubble(npc.name,'Смотри как планирует! Только в директора не попади.',false);
+    };
+    wrap.appendChild(b);
+  }else{
+    wrap.classList.add('hidden');
+  }
+}
+
+function openDialogueWithNpc(npc,initialPrompt=null,isCaughtEvent=false){
+  gameState.activeNpc=npc;
+  gameState.isDialogueOpen=true;
+  document.body.classList.add('dialogue-open');
+  document.getElementById('dialogueDock').classList.remove('hidden');
+  document.getElementById('dlgHeader').className=`px-3.5 py-2 bg-gradient-to-r ${npc.headerGradient||'from-indigo-600/90 to-blue-600/90'} flex items-center justify-between gap-2 border-b border-white/10`;
+  document.getElementById('dlgAvatar').textContent=npc.avatar;
+  document.getElementById('dlgName').textContent=npc.name;
+  document.getElementById('dlgActivityBadge').textContent=npc.activityText;
+  document.getElementById('dlgRole').textContent=npc.role;
+
+  const box=document.getElementById('chatMessages');
+  box.innerHTML='';
+  if(npc.history.length){
+    npc.history.slice(-6).forEach(m=>appendChatBubble(m.sender,m.text,m.isPlayer));
+  }else{
+    const greeting=isCaughtEvent
+      ?`А ну стоять! ${npc.name} заметил нарушение!`
+      :`Привет! Я ${npc.name}. Чем займёмся?`;
+    appendChatBubble(npc.name,greeting,false);
+  }
+  renderSpecialActions(npc);
+  renderQuickReplies(npc);
+
+  if(initialPrompt||isCaughtEvent){
+    handleSendDialogue(initialPrompt||'Привет!',isCaughtEvent);
+  }else{
+    setTimeout(()=>document.getElementById('chatInput')?.focus(),40);
+  }
+}
+
+function closeDialogue(){
+  gameState.isDialogueOpen=false;
+  gameState.activeNpc=null;
+  document.body.classList.remove('dialogue-open');
+  document.getElementById('dialogueDock').classList.add('hidden');
+}
+
+async function handleSendDialogue(text,isCaughtEvent=false){
+  const npc=gameState.activeNpc;
+  if(!npc||gameState.isGenerating)return;
+  const clean=(text||'').trim();
+  if(!clean)return;
+
+  if(!isCaughtEvent){
+    appendChatBubble('Ты',clean,true);
+    npc.history.push({sender:'Ты',text:clean,isPlayer:true});
+  }
+
+  gameState.isGenerating=true;
+  const btnSend=document.getElementById('btnSendChat');
+  if(btnSend)btnSend.disabled=true;
+  sfx.playTypeBlip(npc.voicePitch);
+
+  const res=await fetchGeminiDialogue(npc,clean,isCaughtEvent);
+  gameState.isGenerating=false;
+  if(btnSend)btnSend.disabled=false;
+
+  if(res.reputationDelta){
+    gameState.reputation=Math.max(CFG.REP_MIN,Math.min(CFG.REP_MAX,gameState.reputation+res.reputationDelta));
+  }
+  if(res.coinsDelta){
+    gameState.coins=Math.max(0,gameState.coins+res.coinsDelta);
+  }
+  if(res.giftItem){
+    if(addItemToInventory(res.giftItem)){
+      showToast(`🎁 Получено: ${res.giftItem}`,'good');
+    }
+  }
+
+  npc.speechBubble=res.reply;
+  npc.speechTimer=4;
+  npc.history.push({sender:npc.name,text:res.reply,isPlayer:false});
+  if(gameState.isDialogueOpen&&gameState.activeNpc?.id===npc.id){
+    appendChatBubble(npc.name,res.reply,false);
+  }
+  updateHud();
+}
+
+function openMiniGame(spotId){
+  if(gameState.isMiniGameOpen)return;
+  const modal=document.getElementById('miniGameModal');
+  const icon=document.getElementById('mgIcon');
+  const title=document.getElementById('mgTitle');
+  const desc=document.getElementById('mgDesc');
+  const content=document.getElementById('mgContent');
+  content.innerHTML='';
+
+  if(spotId==='chalkboard'){
+    const a=Math.floor(Math.random()*9)+4;
+    const b=Math.floor(Math.random()*8)+3;
+    const ans=a*b;
+    const choices=Array.from(new Set([ans,ans+2,ans-3,ans+5])).sort(()=>Math.random()-0.5);
+    icon.textContent='📐';
+    title.textContent='Пример у доски';
+    desc.textContent=`Марья Ивановна смотрит: сколько будет ${a} × ${b}?`;
+    choices.forEach(val=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='m-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-black text-sm cursor-pointer';
+      btn.textContent=val;
+      btn.onclick=()=>{
+        closeMiniGame();
+        if(val===ans){
+          completeQuest('q_board');
+          gameState.reputation=Math.min(CFG.REP_MAX,gameState.reputation+8);
+          showToast('🎉 Верно! Отличный ответ у доски!','good');
+        }else{
+          gameState.reputation=Math.max(CFG.REP_MIN,gameState.reputation-4);
+          showToast(`😅 Неверно! Правильный ответ: ${ans}`,'warn');
+        }
+        updateHud();
+      };
+      content.appendChild(btn);
+    });
+  }else if(spotId==='vending_machine'){
+    icon.textContent='🥤';
+    title.textContent='Автомат с газировкой';
+    desc.textContent=`Купить «Газировку «Школьная»» за ${CFG.COST_VENDING}₽?`;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer';
+    btn.textContent=`Купить за ${CFG.COST_VENDING}₽`;
+    btn.onclick=()=>{
+      closeMiniGame();
+      if(gameState.coins<CFG.COST_VENDING){showToast('Не хватает рублей!','warn');return;}
+      gameState.coins-=CFG.COST_VENDING;
+      sfx.playCoin();
+      addItemToInventory('Газировка «Школьная»');
+      showToast('🥤 Купил газировку!','good');
+      updateHud();
+    };
+    content.appendChild(btn);
+  }else if(spotId==='pullup_spot'){
+    icon.textContent='💪';
+    title.textContent='Норматив на турнике';
+    desc.textContent='Нажми кнопку 5 раз за 4 секунды!';
+    let count=0;
+    const counter=document.createElement('div');
+    counter.className='text-2xl font-black text-emerald-400 mb-2';
+    counter.textContent='0 / 5';
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer';
+    btn.textContent='Подтянуться!';
+    const timer=setTimeout(()=>{
+      if(gameState.isMiniGameOpen){
+        closeMiniGame();
+        showToast('⏱️ Время вышло, попробуй ещё раз!','warn');
       }
+    },4000);
+    btn.onclick=()=>{
+      count++;
+      counter.textContent=`${count} / 5`;
+      sfx.playTypeBlip(440+count*50);
+      if(count>=5){
+        clearTimeout(timer);
+        closeMiniGame();
+        completeQuest('q_pullup');
+        gameState.mood=Math.min(100,gameState.mood+12);
+        updateHud();
+      }
+    };
+    content.appendChild(counter);
+    content.appendChild(btn);
+  }else{
+    icon.textContent='🔐';
+    title.textContent='Школьный шкафчик';
+    desc.textContent='Внутри лежит сменка, тетради и пара монет.';
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-black text-xs cursor-pointer';
+    btn.textContent='Забрать 10₽';
+    btn.onclick=()=>{
+      closeMiniGame();
+      gameState.coins+=10;
+      sfx.playCoin();
+      showToast('💰 Нашёл 10₽ в шкафчике!','good');
+      updateHud();
+    };
+    content.appendChild(btn);
+  }
+
+  gameState.isMiniGameOpen=true;
+  modal.classList.remove('hidden');
+}
+
+function closeMiniGame(){
+  gameState.isMiniGameOpen=false;
+  document.getElementById('miniGameModal').classList.add('hidden');
+}
+
+function openDiary(){
+  document.getElementById('diaryMathGrade').textContent=gameState.grades.math;
+  document.getElementById('diaryPeGrade').textContent=gameState.grades.pe;
+  document.getElementById('diaryBehaviorGrade').textContent=gameState.grades.behavior;
+  const list=document.getElementById('diaryQuestsList');
+  list.innerHTML='';
+  QUESTS.forEach(q=>{
+    const row=document.createElement('div');
+    row.className=`flex items-center justify-between p-2.5 rounded-2xl border text-xs ${q.done?'bg-emerald-950/40 border-emerald-400/30 text-emerald-200':'bg-slate-950/60 border-white/10 text-slate-200'}`;
+    row.innerHTML=`<div><div class="font-extrabold">${q.done?'✅':'⬜'} ${q.title}</div><div class="text-[11px] opacity-75">Награда: ${q.reward}</div></div>`;
+    list.appendChild(row);
+  });
+  document.getElementById('diaryModal').classList.remove('hidden');
+}
+
+function closeDiary(){
+  document.getElementById('diaryModal').classList.add('hidden');
+}
+
+function triggerPrimaryAction(){
+  if(!gameState.started||gameState.isDialogueOpen||gameState.isMiniGameOpen)return;
+  const target=gameState.nearbyTarget;
+  if(!target){
+    showToast('Подойди ближе к ученику, учителю или интерактивному месту.','info');
+    return;
+  }
+  if(target.kind==='npc'){
+    openDialogueWithNpc(target.ref);
+  }else if(target.kind==='spot'){
+    if(target.ref.id==='my_desk'){
+      gameState.energy=Math.min(100,gameState.energy+5);
+      showToast('🪑 Отдохнул за своей партой (+5% сытости)','good');
+      updateHud();
+    }else{
+      openMiniGame(target.ref.id);
+    }
+  }
+}
+
+function resolveCircleObstacleCollision(entity){
+  for(const ob of OBSTACLES){
+    const cx=Math.max(ob.x,Math.min(entity.x,ob.x+ob.w));
+    const cy=Math.max(ob.y,Math.min(entity.y,ob.y+ob.h));
+    const dx=entity.x-cx;
+    const dy=entity.y-cy;
+    const d2=dx*dx+dy*dy;
+    if(d2<entity.radius*entity.radius){
+      const d=Math.sqrt(d2)||0.001;
+      const pen=entity.radius-d;
+      entity.x+=(dx/d)*pen;
+      entity.y+=(dy/d)*pen;
+    }
+  }
+  entity.x=Math.max(60+entity.radius,Math.min(WORLD_W-60-entity.radius,entity.x));
+  entity.y=Math.max(60+entity.radius,Math.min(WORLD_H-60-entity.radius,entity.y));
+}
+
+function isLineBlocked(x1,y1,x2,y2){
+  const steps=10;
+  for(let i=1;i<steps;i++){
+    const px=x1+(x2-x1)*(i/steps);
+    const py=y1+(y2-y1)*(i/steps);
+    for(const ob of OBSTACLES){
+      if(ob.blocksVision&&px>=ob.x&&px<=ob.x+ob.w&&py>=ob.y&&py<=ob.y+ob.h)return true;
+    }
+  }
+  return false;
+}
+
+function updatePhase(dt){
+  gameState.phaseTimer-=dt;
+  gameState.gameMinutes+=dt*0.8;
+  if(gameState.phaseTimer<=0){
+    gameState.phaseIndex=(gameState.phaseIndex+1)%SCHEDULE_PHASES.length;
+    const next=SCHEDULE_PHASES[gameState.phaseIndex];
+    gameState.phaseTimer=next.duration;
+    sfx.playSchoolBell();
+    showToast(next.announce,next.isLesson?'warn':'good');
+  }
+}
+
+function updatePlayer(dt){
+  if(gameState.isDialogueOpen||gameState.isMiniGameOpen)return;
+  const p=gameState.player;
+  let dx=gameState.joystick.dx;
+  let dy=gameState.joystick.dy;
+  if(gameState.keys['KeyW']||gameState.keys['ArrowUp'])dy-=1;
+  if(gameState.keys['KeyS']||gameState.keys['ArrowDown'])dy+=1;
+  if(gameState.keys['KeyA']||gameState.keys['ArrowLeft'])dx-=1;
+  if(gameState.keys['KeyD']||gameState.keys['ArrowRight'])dx+=1;
+
+  const mag=Math.hypot(dx,dy);
+  if(mag>0.05){
+    if(mag>1){dx/=mag;dy/=mag;}
+    const speedMult=p.stealthMode?0.55:(p.sprintMode?1.45:1);
+    p.x+=dx*p.speed*speedMult*dt;
+    p.y+=dy*p.speed*speedMult*dt;
+    p.walkCycle+=dt*(p.sprintMode?14:9);
+    resolveCircleObstacleCollision(p);
+    sfx.playStep(p.stealthMode?'stealth':(p.sprintMode?'sprint':'normal'));
+  }
+
+  if(gameState.caughtCooldown>0)gameState.caughtCooldown=Math.max(0,gameState.caughtCooldown-dt);
+}
+
+function updateNpcsAndVision(dt){
+  const p=gameState.player;
+  const phase=SCHEDULE_PHASES[gameState.phaseIndex];
+  let maxThreat=0;
+  let spottingNpc=null;
+
+  for(const npc of NPCS){
+    if(npc.speechTimer>0){
+      npc.speechTimer=Math.max(0,npc.speechTimer-dt);
+      if(npc.speechTimer===0)npc.speechBubble='';
+    }
+    npc.aiTimer+=dt;
+    if(npc.aiTimer>=3.5){
+      npc.aiTimer=0;
+      const ang=Math.random()*Math.PI*2;
+      npc.visionAngle=ang;
+      const tx=npc.homeX+Math.cos(ang)*45;
+      const ty=npc.homeY+Math.sin(ang)*45;
+      npc.x+=(tx-npc.x)*0.35;
+      npc.y+=(ty-npc.y)*0.35;
+      resolveCircleObstacleCollision(npc);
     }
 
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Пол класса
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(60, 60, Math.max(200, canvas.width - 120), Math.max(200, canvas.height - 120));
-
-    // Игрок
-    ctx.fillStyle = started ? '#22c55e' : '#64748b';
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    requestAnimationFrame(loop);
+    if(npc.hasVision&&gameState.caughtCooldown<=0){
+      const dx=p.x-npc.x;
+      const dy=p.y-npc.y;
+      const dist=Math.hypot(dx,dy);
+      const effectiveRange=p.stealthMode?CFG.VISION_SPOT_STEALTH:(p.sprintMode?npc.visionRange*1.12:npc.visionRange);
+      if(dist<=effectiveRange){
+        const angToPlayer=Math.atan2(dy,dx);
+        let diff=Math.abs(angToPlayer-npc.visionAngle);
+        while(diff>Math.PI)diff=Math.abs(diff-Math.PI*2);
+        if(diff<=npc.visionFov*0.5&&!isLineBlocked(npc.x,npc.y,p.x,p.y)){
+          const suspiciousAct=(npc.id==='director'&&p.sprintMode)||(npc.id==='teacher'&&phase.isLesson&&dist>140);
+          if(suspiciousAct||p.sprintMode){
+            const factor=1-(dist/effectiveRange)*0.5;
+            const rate=(p.sprintMode?CFG.VISION_SPOT_RUN:CFG.VISION_SPOT_STEALTH)*factor;
+            maxThreat=Math.max(maxThreat,rate);
+            spottingNpc=npc;
+          }
+        }
+      }
+    }
   }
-  requestAnimationFrame(loop);
+
+  for(let i=gameState.paperPlanes.length-1;i>=0;i--){
+    const pl=gameState.paperPlanes[i];
+    pl.x+=pl.vx*dt;
+    pl.y+=pl.vy*dt;
+    pl.life-=dt;
+    if(pl.life<=0)gameState.paperPlanes.splice(i,1);
+  }
+
+  const box=document.getElementById('suspicionBox');
+  if(maxThreat>0){
+    gameState.suspicion=Math.min(100,gameState.suspicion+maxThreat*dt);
+    box.classList.remove('hidden');
+    document.getElementById('suspicionPercent').textContent=`${Math.round(gameState.suspicion)}%`;
+    document.getElementById('suspicionBar').style.width=`${gameState.suspicion}%`;
+    document.getElementById('suspicionLabel').textContent=`👁️ ${spottingNpc?.name||'Наблюдение'}!`;
+    if(gameState.suspicion>=100){
+      gameState.suspicion=0;
+      gameState.caughtCooldown=CFG.CAUGHT_COOLDOWN;
+      gameState.grades.behavior=Math.max(2,gameState.grades.behavior-1);
+      sfx.playAlert();
+      showToast('🚨 Попался! Поведение снижено.','warn');
+      openDialogueWithNpc(spottingNpc||NPCS[1],'Нарушение правил школы!',true);
+    }
+  }else{
+    gameState.suspicion=Math.max(0,gameState.suspicion-CFG.SUSPICION_DECAY*dt);
+    if(gameState.suspicion<=0.5){
+      gameState.suspicion=0;
+      box.classList.add('hidden');
+    }else{
+      document.getElementById('suspicionPercent').textContent=`${Math.round(gameState.suspicion)}%`;
+      document.getElementById('suspicionBar').style.width=`${gameState.suspicion}%`;
+    }
+  }
+}
+
+function updateNearbyPrompt(){
+  const p=gameState.player;
+  let best=null;
+  let bestDist=CFG.INTERACT_RADIUS;
+
+  for(const npc of NPCS){
+    const d=Math.hypot(npc.x-p.x,npc.y-p.y);
+    if(d<bestDist){bestDist=d;best={kind:'npc',ref:npc,icon:npc.avatar,label:`Поговорить: ${npc.name}`};}
+  }
+  for(const sp of INTERACTIVE_SPOTS){
+    const d=Math.hypot(sp.x-p.x,sp.y-p.y);
+    if(d<Math.min(bestDist,sp.radius+25)){bestDist=d;best={kind:'spot',ref:sp,icon:sp.icon,label:sp.label};}
+  }
+
+  gameState.nearbyTarget=best;
+  const deskPrompt=document.getElementById('desktopInteractPrompt');
+  const mIcon=document.getElementById('mobileActionIcon');
+  const mLabel=document.getElementById('mobileActionLabel');
+  const mBtn=document.getElementById('btnMobileAction');
+
+  if(best){
+    deskPrompt.classList.remove('hidden');
+    document.getElementById('desktopInteractIcon').textContent=best.icon;
+    document.getElementById('desktopInteractText').textContent=best.label;
+    mIcon.textContent=best.icon;
+    mLabel.textContent=best.label.split(':')[0];
+    mBtn.className='h-16 px-4 min-w-[4.5rem] rounded-3xl bg-amber-400 text-slate-950 border-2 border-amber-200 shadow-2xl flex flex-col items-center justify-center transition active:scale-95';
+  }else{
+    deskPrompt.classList.add('hidden');
+    mIcon.textContent='👀';
+    mLabel.textContent='Осмотр';
+    mBtn.className='h-16 px-4 min-w-[4.5rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md';
+  }
+}
+
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+
+function resizeCanvas(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(window.innerWidth*dpr);
+  canvas.height=Math.floor(window.innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resizeCanvas);
+resizeCanvas();
+
+function drawObstacle25D(ob){
+  const h=ob.zHeight||20;
+  ctx.fillStyle='rgba(15,23,42,.18)';
+  ctx.fillRect(ob.x+5,ob.y+6,ob.w,ob.h);
+  ctx.fillStyle=ob.type.includes('wall')?'#334155':(ob.color||'#78350f');
+  ctx.fillRect(ob.x,ob.y-h+ob.h,ob.w,h);
+  ctx.fillStyle=ob.type.includes('wall')?'#64748b':(ob.color||'#92400e');
+  ctx.fillRect(ob.x,ob.y-h,ob.w,ob.h);
+  if(ob.label){
+    ctx.font='800 11px Nunito,sans-serif';
+    ctx.fillStyle='#f8fafc';
+    ctx.textAlign='center';
+    ctx.fillText(ob.label,ob.x+ob.w/2,ob.y-h/2+4);
+  }
+}
+
+function drawCharacter25D(ent,name,bodyColor,hairColor,walkCycle=0,speechBubble=''){
+  const bob=Math.sin(walkCycle)*3;
+  ctx.fillStyle='rgba(15,23,42,.28)';
+  ctx.beginPath();
+  ctx.ellipse(ent.x,ent.y+6,15,7,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle=bodyColor;
+  ctx.beginPath();
+  ctx.roundRect(ent.x-11,ent.y-24+bob,22,24,7);
+  ctx.fill();
+
+  ctx.fillStyle='#fde68a';
+  ctx.beginPath();
+  ctx.arc(ent.x,ent.y-32+bob,10,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle=hairColor;
+  ctx.beginPath();
+  ctx.arc(ent.x,ent.y-35+bob,10,Math.PI,Math.PI*2);
+  ctx.fill();
+
+  ctx.font='800 11px Nunito,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillStyle='#0f172a';
+  ctx.fillRect(ent.x-42,ent.y-58+bob,84,15);
+  ctx.fillStyle='#ffffff';
+  ctx.fillText(name,ent.x,ent.y-47+bob);
+
+  if(speechBubble){
+    const txt=speechBubble.length>36?speechBubble.slice(0,35)+'…':speechBubble;
+    ctx.font='700 11px Nunito,sans-serif';
+    const w=Math.max(70,ctx.measureText(txt).width+16);
+    ctx.fillStyle='rgba(255,255,255,.95)';
+    ctx.beginPath();
+    ctx.roundRect(ent.x-w/2,ent.y-82+bob,w,20,8);
+    ctx.fill();
+    ctx.fillStyle='#0f172a';
+    ctx.fillText(txt,ent.x,ent.y-68+bob);
+  }
+}
+
+function render(){
+  const vw=window.innerWidth,vh=window.innerHeight;
+  ctx.fillStyle='#0f172a';
+  ctx.fillRect(0,0,vw,vh);
+
+  const p=gameState.player;
+  const camX=Math.max(0,Math.min(WORLD_W-vw,p.x-vw/2));
+  const camY=Math.max(0,Math.min(WORLD_H-vh,p.y-vh/2));
+
+  ctx.save();
+  ctx.translate(-camX,-camY);
+  ctx.drawImage(staticFloorCanvas,0,0);
+
+  for(const pl of PLANTS){
+    ctx.fillStyle='#b45309';
+    ctx.fillRect(pl.x-10,pl.y-6,20,14);
+    ctx.fillStyle='#16a34a';
+    ctx.beginPath();
+    ctx.arc(pl.x,pl.y-14,14,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  for(const sp of INTERACTIVE_SPOTS){
+    ctx.strokeStyle='rgba(245,158,11,.45)';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(sp.x,sp.y,22,0,Math.PI*2);
+    ctx.stroke();
+    ctx.font='16px sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(sp.icon,sp.x,sp.y+6);
+  }
+
+  for(const npc of NPCS){
+    if(!npc.hasVision)continue;
+    const grad=ctx.createRadialGradient(npc.x,npc.y,10,npc.x,npc.y,npc.visionRange);
+    grad.addColorStop(0,'rgba(244,63,94,.26)');
+    grad.addColorStop(1,'rgba(244,63,94,0)');
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    ctx.moveTo(npc.x,npc.y);
+    ctx.arc(npc.x,npc.y,npc.visionRange,npc.visionAngle-npc.visionFov/2,npc.visionAngle+npc.visionFov/2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const drawList=[];
+  for(const ob of OBSTACLES)drawList.push({y:ob.y+ob.h,draw:()=>drawObstacle25D(ob)});
+  for(const npc of NPCS)drawList.push({y:npc.y,draw:()=>drawCharacter25D(npc,npc.name,npc.bodyColor,npc.hairColor,0,npc.speechBubble)});
+  drawList.push({y:p.y,draw:()=>drawCharacter25D(p,'Ты',p.stealthMode?'#0d9488':'#2563eb','#1e293b',p.walkCycle,'')});
+  drawList.sort((a,b)=>a.y-b.y);
+  for(const item of drawList)item.draw();
+
+  for(const plane of gameState.paperPlanes){
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath();
+    ctx.arc(plane.x,plane.y,5,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+let lastTs=performance.now();
+function gameLoop(now){
+  const dt=Math.min(0.05,(now-lastTs)/1000)||0.016;
+  lastTs=now;
+  if(gameState.started){
+    updatePhase(dt);
+    updatePlayer(dt);
+    updateNpcsAndVision(dt);
+    updateNearbyPrompt();
+    updateHud();
+  }
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+function bindEvents(){
+  const btnStart=document.getElementById('btnStartGame');
+  const helpModal=document.getElementById('helpModal');
+  if(btnStart){
+    btnStart.addEventListener('click',()=>{
+      sfx.init();
+      sfx.playReward();
+      gameState.started=true;
+      if(helpModal)helpModal.classList.add('hidden');
+      showToast('🔔 Добро пожаловать в школу! Удачного дня!','good');
+      updateHud();
+    });
+  }
+
+  document.getElementById('btnToggleHelp')?.addEventListener('click',()=>{
+    helpModal?.classList.remove('hidden');
+  });
+
+  document.getElementById('btnDesktopInteract')?.addEventListener('click',triggerPrimaryAction);
+  document.getElementById('btnMobileAction')?.addEventListener('click',triggerPrimaryAction);
+
+  const btnStealth=document.getElementById('btnToggleStealth');
+  btnStealth?.addEventListener('click',()=>{
+    gameState.player.stealthMode=!gameState.player.stealthMode;
+    document.getElementById('stealthIcon').textContent=gameState.player.stealthMode?'🥷':'👟';
+    document.getElementById('stealthLabel').textContent=gameState.player.stealthMode?'Стелс':'Обычный шаг';
+    showToast(gameState.player.stealthMode?'🥷 Режим скрытного шага':'👟 Обычный шаг','info');
+  });
+
+  const btnSound=document.getElementById('btnToggleSound');
+  btnSound?.addEventListener('click',()=>{
+    sfx.init();
+    sfx.enabled=!sfx.enabled;
+    btnSound.textContent=sfx.enabled?'🔊':'🔇';
+  });
+
+  document.getElementById('btnOpenDiary')?.addEventListener('click',openDiary);
+  document.getElementById('btnCloseDiary')?.addEventListener('click',closeDiary);
+  document.getElementById('btnCloseMiniGame')?.addEventListener('click',closeMiniGame);
+  document.getElementById('btnCloseDialogue')?.addEventListener('click',closeDialogue);
+
+  document.getElementById('chatForm')?.addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const inp=document.getElementById('chatInput');
+    if(!inp||!inp.value.trim())return;
+    const txt=inp.value;
+    inp.value='';
+    handleSendDialogue(txt);
+  });
+
+  const btnSprint=document.getElementById('btnMobileSprint');
+  if(btnSprint){
+    btnSprint.addEventListener('touchstart',(e)=>{e.preventDefault();gameState.player.sprintMode=true;},{passive:false});
+    btnSprint.addEventListener('touchend',()=>{gameState.player.sprintMode=false;});
+    btnSprint.addEventListener('mousedown',()=>{gameState.player.sprintMode=true;});
+    btnSprint.addEventListener('mouseup',()=>{gameState.player.sprintMode=false;});
+  }
+
+  const joyArea=document.getElementById('mobileJoystickArea');
+  const joyKnob=document.getElementById('mobileJoystickKnob');
+  const maxR=34;
+  let joyOrigin=null;
+  if(joyArea&&joyKnob){
+    joyArea.addEventListener('touchstart',(e)=>{
+      if(!gameState.started||gameState.isDialogueOpen)return;
+      const t=e.touches[0];
+      joyOrigin={x:t.clientX,y:t.clientY};
+      gameState.joystick.active=true;
+    },{passive:true});
+    joyArea.addEventListener('touchmove',(e)=>{
+      if(!gameState.joystick.active||!joyOrigin)return;
+      const t=e.touches[0];
+      let dx=t.clientX-joyOrigin.x;
+      let dy=t.clientY-joyOrigin.y;
+      const dist=Math.hypot(dx,dy);
+      if(dist>maxR){dx=(dx/dist)*maxR;dy=(dy/dist)*maxR;}
+      joyKnob.style.transform=`translate(${dx}px,${dy}px)`;
+      gameState.joystick.dx=dx/maxR;
+      gameState.joystick.dy=dy/maxR;
+    },{passive:true});
+    const resetJoy=()=>{
+      gameState.joystick.active=false;
+      gameState.joystick.dx=0;
+      gameState.joystick.dy=0;
+      joyOrigin=null;
+      joyKnob.style.transform='translate(0px,0px)';
+    };
+    joyArea.addEventListener('touchend',resetJoy);
+    joyArea.addEventListener('touchcancel',resetJoy);
+  }
+
+  window.addEventListener('keydown',(e)=>{
+    if(document.activeElement?.tagName==='INPUT'||document.activeElement?.tagName==='TEXTAREA'){
+      if(e.code==='Escape')closeDialogue();
+      return;
+    }
+    gameState.keys[e.code]=true;
+    if(e.code==='KeyE')triggerPrimaryAction();
+    if(e.code==='ShiftLeft'||e.code==='ShiftRight')gameState.player.sprintMode=true;
+    if(e.code==='Tab'){
+      e.preventDefault();
+      const dm=document.getElementById('diaryModal');
+      if(dm.classList.contains('hidden'))openDiary();else closeDiary();
+    }
+    if(e.code==='Escape'){
+      closeDialogue();
+      closeDiary();
+      closeMiniGame();
+    }
+  });
+  window.addEventListener('keyup',(e)=>{
+    gameState.keys[e.code]=false;
+    if(e.code==='ShiftLeft'||e.code==='ShiftRight')gameState.player.sprintMode=false;
+  });
+}
+
+bindEvents();
+updateHud();
+requestAnimationFrame(gameLoop);
 })();
 </script>
 </body>
