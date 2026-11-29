@@ -7,95 +7,48 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
         body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden;
-            font-family: 'Nunito', sans-serif;
-            background-color: #0f172a;
-            touch-action: none;
+            margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+            font-family: 'Nunito', sans-serif; background-color: #0f172a; touch-action: none;
         }
-        #gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            touch-action: none;
-        }
-        .chat-scroll::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        .chat-scroll::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.2);
-            border-radius: 10px;
-        }
-        .chat-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.35);
-            border-radius: 10px;
-        }
-        .chat-scroll, #diaryModal > div, #helpModal > div {
-            touch-action: pan-y;
-            -webkit-overflow-scrolling: touch;
-        }
+        #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+        .chat-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+        .chat-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.2); border-radius: 10px; }
+        .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 10px; }
+        .chat-scroll, #diaryModal > div, #helpModal > div { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
         @keyframes pulseGlow {
             0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(250, 204, 21, 0.65); }
             50% { transform: scale(1.04); box-shadow: 0 0 24px rgba(250, 204, 21, 0.95); }
         }
-        .btn-interact-pulse {
-            animation: pulseGlow 1.5s infinite;
-        }
+        .btn-interact-pulse { animation: pulseGlow 1.5s infinite; }
         @keyframes dangerShake {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-3px); }
             75% { transform: translateX(3px); }
         }
-        .danger-shake {
-            animation: dangerShake 0.25s infinite;
-        }
-        input, textarea {
-            user-select: text !important;
-            -webkit-user-select: text !important;
-        }
+        .danger-shake { animation: dangerShake 0.25s infinite; }
+        input, textarea { user-select: text !important; -webkit-user-select: text !important; }
         body.dialogue-open #mobileJoystickArea,
-        body.dialogue-open #mobileActionZone {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s;
-        }
+        body.dialogue-open #mobileActionZone { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     </style>
 </head>
 <body class="relative text-slate-800">
 
     <canvas id="gameCanvas"></canvas>
 
+    <!-- HUD -->
     <div class="fixed top-0 left-0 right-0 p-2 sm:p-3 pointer-events-none flex justify-between items-start gap-1.5 z-10">
         <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[58%] sm:max-w-none">
             <div class="bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3.5 flex-wrap">
-                <div class="flex items-center gap-1 font-extrabold text-amber-400 text-xs sm:text-sm" title="Репутация">
-                    <span>⭐</span><span id="hudRep">50</span>
-                </div>
+                <div class="flex items-center gap-1 font-extrabold text-amber-400 text-xs sm:text-sm" title="Репутация"><span>⭐</span><span id="hudRep">50</span></div>
                 <div class="h-4 w-[1px] bg-white/15"></div>
-                <div class="flex items-center gap-1 font-extrabold text-lime-400 text-xs sm:text-sm" title="Школьные рубли">
-                    <span>💰</span><span id="hudCoins">65₽</span>
-                </div>
+                <div class="flex items-center gap-1 font-extrabold text-lime-400 text-xs sm:text-sm" title="Школьные рубли"><span>💰</span><span id="hudCoins">65₽</span></div>
                 <div class="h-4 w-[1px] bg-white/15"></div>
-                <div class="flex items-center gap-1 font-extrabold text-orange-300 text-xs sm:text-sm" title="Сытость / Энергия">
-                    <span>🥟</span><span id="hudEnergy">85%</span>
-                </div>
+                <div class="flex items-center gap-1 font-extrabold text-orange-300 text-xs sm:text-sm" title="Сытость"><span>🥟</span><span id="hudEnergy">85%</span></div>
                 <div class="h-4 w-[1px] bg-white/15 hidden sm:block"></div>
-                <div class="hidden sm:flex items-center gap-1 font-extrabold text-emerald-400 text-xs sm:text-sm" title="Настроение">
-                    <span id="hudMoodEmoji">😄</span><span id="hudMood">80%</span>
-                </div>
+                <div class="hidden sm:flex items-center gap-1 font-extrabold text-emerald-400 text-xs sm:text-sm" title="Настроение"><span id="hudMoodEmoji">😄</span><span id="hudMood">80%</span></div>
             </div>
-
             <div class="bg-slate-900/80 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1 shadow-lg flex items-center gap-1.5 self-start max-w-full overflow-x-auto">
                 <span class="text-[10px] font-extrabold text-slate-400 uppercase shrink-0">🎒:</span>
                 <div id="inventoryList" class="flex items-center gap-1"></div>
@@ -104,15 +57,12 @@
 
         <div class="flex flex-col items-center gap-1 pointer-events-none">
             <div class="pointer-events-auto bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3">
-                <div id="periodBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">
-                    🔔 Перемена 1
-                </div>
+                <div id="periodBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">🔔 Перемена 1</div>
                 <div class="flex flex-col items-end">
                     <span id="hudClock" class="font-black text-white text-xs sm:text-base leading-none">08:45</span>
                     <span id="hudPeriodTimer" class="text-[9px] sm:text-[10px] font-bold text-slate-400 mt-0.5">35с</span>
                 </div>
             </div>
-
             <div id="suspicionBox" class="hidden pointer-events-none bg-slate-950/90 backdrop-blur-md border border-rose-500/60 rounded-xl px-2.5 py-1 shadow-lg w-44 sm:w-56">
                 <div class="flex justify-between items-center text-[10px] font-black uppercase mb-0.5">
                     <span id="suspicionLabel" class="text-rose-400 truncate">👁️ Учитель видит!</span>
@@ -125,21 +75,15 @@
         </div>
 
         <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5">
-            <button id="btnOpenDiary" title="Школьный дневник и задания [Tab]" aria-label="Открыть дневник" class="px-2.5 sm:px-3 h-9 sm:h-10 bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-300/30 rounded-2xl shadow-lg flex items-center gap-1.5 text-xs font-extrabold transition active:scale-95 relative">
-                <span>📓</span>
-                <span class="hidden md:inline">Дневник</span>
+            <button id="btnOpenDiary" title="Дневник [Tab]" aria-label="Дневник" class="px-2.5 sm:px-3 h-9 sm:h-10 bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-300/30 rounded-2xl shadow-lg flex items-center gap-1.5 text-xs font-extrabold transition active:scale-95 relative">
+                <span>📓</span><span class="hidden md:inline">Дневник</span>
                 <span id="questBadgeDot" class="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5"></span>
             </button>
-            <button id="btnToggleStealth" title="Красться / Бежать [Shift]" aria-label="Переключить режим красться" class="w-9 h-9 sm:w-auto sm:px-3 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs font-extrabold transition active:scale-95">
-                <span id="stealthIcon">👟</span>
-                <span id="stealthLabel" class="hidden lg:inline">Обычный шаг</span>
+            <button id="btnToggleStealth" title="Красться [Shift]" aria-label="Красться" class="w-9 h-9 sm:w-auto sm:px-3 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs font-extrabold transition active:scale-95">
+                <span id="stealthIcon">👟</span><span id="stealthLabel" class="hidden lg:inline">Обычный шаг</span>
             </button>
-            <button id="btnToggleSound" title="Вкл/Выкл звук" aria-label="Переключить звук" class="w-9 h-9 sm:w-10 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center text-sm sm:text-base transition active:scale-95">
-                🔊
-            </button>
-            <button id="btnToggleHelp" title="Правила" aria-label="Правила игры" class="hidden sm:flex w-10 h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg items-center justify-center text-base transition active:scale-95">
-                ❓
-            </button>
+            <button id="btnToggleSound" title="Звук" aria-label="Звук" class="w-9 h-9 sm:w-10 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center text-sm sm:text-base transition active:scale-95">🔊</button>
+            <button id="btnToggleHelp" title="Правила" aria-label="Правила" class="hidden sm:flex w-10 h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg items-center justify-center text-base transition active:scale-95">❓</button>
         </div>
     </div>
 
@@ -147,8 +91,7 @@
 
     <div id="desktopInteractPrompt" class="hidden sm:flex fixed bottom-8 left-1/2 -translate-x-1/2 z-20">
         <button id="btnDesktopInteract" class="btn-interact-pulse bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-2xl border-b-4 border-amber-600 shadow-2xl flex items-center gap-2 text-sm transition active:translate-y-0.5">
-            <span id="desktopInteractIcon">💬</span>
-            <span id="desktopInteractText">Поговорить</span>
+            <span id="desktopInteractIcon">💬</span><span id="desktopInteractText">Поговорить</span>
             <span class="bg-amber-600/20 text-amber-950 text-xs px-2 py-0.5 rounded-lg ml-1">[E]</span>
         </button>
     </div>
@@ -160,9 +103,7 @@
     </div>
 
     <div id="mobileActionZone" class="sm:hidden fixed bottom-6 right-5 z-20 flex flex-col items-end gap-3">
-        <button id="btnMobileSprint" aria-label="Рывок" class="w-12 h-12 rounded-full bg-slate-900/75 active:bg-sky-500 text-white border-2 border-white/25 shadow-xl flex items-center justify-center text-lg font-black backdrop-blur-sm transition">
-            ⚡
-        </button>
+        <button id="btnMobileSprint" aria-label="Рывок" class="w-12 h-12 rounded-full bg-slate-900/75 active:bg-sky-500 text-white border-2 border-white/25 shadow-xl flex items-center justify-center text-lg font-black backdrop-blur-sm transition">⚡</button>
         <button id="btnMobileAction" class="h-16 px-4 min-w-[4.5rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md">
             <span id="mobileActionIcon" class="text-xl leading-none">👀</span>
             <span id="mobileActionLabel" class="text-[10px] font-black uppercase mt-1 tracking-tight">Осмотр</span>
@@ -173,9 +114,7 @@
         <div class="bg-slate-900/92 backdrop-blur-xl text-white rounded-3xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.7)] overflow-hidden flex flex-col">
             <div id="dlgHeader" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 flex items-center justify-between gap-2 border-b border-white/10">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div id="dlgAvatar" class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-xl shrink-0">
-                        👩‍🏫
-                    </div>
+                    <div id="dlgAvatar" class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-xl shrink-0">👩‍🏫</div>
                     <div class="truncate">
                         <div class="flex items-center gap-2">
                             <h2 id="dlgName" class="font-black text-sm sm:text-base leading-none truncate">Марья Ивановна</h2>
@@ -184,33 +123,16 @@
                         <p id="dlgRole" class="text-[11px] text-white/80 font-semibold truncate mt-0.5">Учительница математики</p>
                     </div>
                 </div>
-
                 <div id="dlgSpecialActions" class="hidden flex items-center gap-1.5 shrink-0"></div>
-
-                <button id="btnCloseDialogue" aria-label="Закрыть чат" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-base transition active:scale-95 shrink-0" title="Закрыть чат [Esc]">
-                    ✕
-                </button>
+                <button id="btnCloseDialogue" aria-label="Закрыть" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-base transition active:scale-95 shrink-0" title="[Esc]">✕</button>
             </div>
-
             <div id="chatMessages" class="max-h-32 sm:max-h-40 overflow-y-auto px-3.5 py-2 space-y-2 chat-scroll text-xs sm:text-sm"></div>
-
             <div id="quickReplies" class="px-3 py-1.5 bg-slate-950/45 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto chat-scroll"></div>
-
             <form id="chatForm" class="p-2 sm:px-3 sm:py-2 bg-slate-950/65 border-t border-white/10 flex items-center gap-2">
-                <input 
-                    type="text" 
-                    id="chatInput" 
-                    placeholder="Напиши реплику..." 
-                    autocomplete="off"
-                    class="flex-1 bg-white/10 hover:bg-white/15 focus:bg-slate-800 text-white placeholder-slate-400 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border border-white/15 focus:border-amber-400 outline-none transition"
-                >
-                <button 
-                    type="submit" 
-                    id="btnSendChat"
-                    class="bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition active:scale-95 flex items-center gap-1 shrink-0"
-                >
-                    <span>Сказать</span>
-                    <span>➤</span>
+                <input type="text" id="chatInput" placeholder="Напиши реплику..." autocomplete="off"
+                    class="flex-1 bg-white/10 hover:bg-white/15 focus:bg-slate-800 text-white placeholder-slate-400 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border border-white/15 focus:border-amber-400 outline-none transition">
+                <button type="submit" id="btnSendChat" class="bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition active:scale-95 flex items-center gap-1 shrink-0">
+                    <span>Сказать</span><span>➤</span>
                 </button>
             </form>
         </div>
@@ -226,9 +148,8 @@
                         <p class="text-xs text-slate-400 font-semibold">Успеваемость, квесты и расписание дня</p>
                     </div>
                 </div>
-                <button id="btnCloseDiary" aria-label="Закрыть дневник" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+                <button id="btnCloseDiary" aria-label="Закрыть" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
             </div>
-
             <div class="grid grid-cols-3 gap-2 mb-4">
                 <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center">
                     <div class="text-[11px] text-slate-400 font-bold">📐 Математика</div>
@@ -243,15 +164,13 @@
                     <div id="diaryBehaviorGrade" class="text-2xl font-black text-amber-400 mt-0.5">5</div>
                 </div>
             </div>
-
             <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">🎯 Активные задания дня:</h3>
             <div id="diaryQuestsList" class="space-y-2 mb-4"></div>
-
             <div class="bg-indigo-950/40 border border-indigo-400/20 rounded-2xl p-3 text-xs text-slate-300 space-y-1">
                 <div class="font-black text-indigo-300 mb-1">🔔 Расписание на сегодня:</div>
                 <div>1. <b>Перемена 1</b> — знакомство, буфет, шкафчики</div>
-                <div>2. <b>Урок 1: Математика</b> — сиди за партой в 2-м ряду или решай пример у доски</div>
-                <div>3. <b>Большая перемена</b> — тусовка, самолётики Макса, патруль Директора</div>
+                <div>2. <b>Урок 1: Математика</b> — сиди за партой или решай у доски</div>
+                <div>3. <b>Большая перемена</b> — тусовка, самолётики, патруль Директора</div>
                 <div>4. <b>Урок 2: Физкультура</b> — беги в Спортзал к Виктору Петровичу!</div>
             </div>
         </div>
@@ -261,7 +180,7 @@
         <div class="bg-slate-900 text-white max-w-md w-full rounded-3xl p-5 shadow-2xl border border-white/15 text-center">
             <div id="mgIcon" class="text-4xl mb-2">📐</div>
             <h3 id="mgTitle" class="text-xl font-black mb-1">Задача у доски</h3>
-            <p id="mgDesc" class="text-xs sm:text-sm text-slate-300 mb-4">Реши пример быстрее всех, чтобы получить пятёрку!</p>
+            <p id="mgDesc" class="text-xs sm:text-sm text-slate-300 mb-4">Реши пример!</p>
             <div id="mgContent" class="mb-4"></div>
             <button id="btnCloseMiniGame" class="w-full py-2.5 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-xs text-slate-300">Отмена</button>
         </div>
@@ -269,17 +188,13 @@
 
     <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/15 text-center">
-            <div class="w-14 h-14 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2.5">
-                🏫
-            </div>
+            <div class="w-14 h-14 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2.5">🏫</div>
             <h1 class="text-xl sm:text-2xl font-black text-white mb-1">Школьные Будни AI <span class="text-amber-400">2.5D</span></h1>
-            <p class="text-slate-300 font-semibold text-xs sm:text-sm mb-4">
-                Полная оптимизированная версия: живые перемены, строгий Директор, мини-игры у доски и на турнике, дневник с квестами и ИИ-персонажи!
-            </p>
+            <p class="text-slate-300 font-semibold text-xs sm:text-sm mb-4">Живые перемены, строгий Директор, мини-игры и ИИ-персонажи!</p>
             <div class="bg-slate-950/70 rounded-2xl p-3.5 text-left space-y-2 mb-5 border border-white/10 text-xs text-slate-200">
-                <div>🕹️ <b>Управление:</b> На ПК — <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">WASD</kbd>, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">E</kbd> (действие), <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Shift</kbd> (стелс). На телефоне — левый джойстик и правые кнопки!</div>
-                <div>🎉 <b>Живые перемены:</b> Ученики и учителя заняты своими делами, болтают друг с другом, пинают автомат с газировкой и пускают бумажные самолётики.</div>
-                <div>👁️ <b>Учитель и Директор видят!</b> На математике сиди за партой, на физ-ре беги в спортзал, а на перемене не бегай перед Директором!</div>
+                <div>🕹️ <b>Управление:</b> ПК — <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">WASD</kbd>, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">E</kbd> (действие), <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Shift</kbd> (стелс), <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Tab</kbd> (дневник). На телефоне — джойстик и кнопки справа!</div>
+                <div>🎉 <b>Перемены:</b> NPC болтают, пускают самолётики, трясут автомат.</div>
+                <div>👁️ <b>Следи за глазами!</b> На математике сиди за партой, на перемене не бегай перед Директором.</div>
             </div>
             <button id="btnStartGame" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base py-3 rounded-2xl shadow-lg border-b-4 border-orange-700 transition active:translate-y-0.5">
                 Начать школьный день 🚀
@@ -291,40 +206,21 @@
     (() => {
         'use strict';
 
-        /* ============================================================================
-         * 0. КОНФИГ
-         * ==========================================================================*/
+        /* ================= CFG ================= */
         const CFG = {
-            PLAYER_SPEED: 235,
-            PLAYER_RADIUS: 17,
-            INTERACT_RADIUS: 95,
-            VISION_SPOT_STEALTH: 45,
-            VISION_SPOT_RUN: 85,
-            SUSPICION_DECAY: 38,
+            PLAYER_SPEED: 235, PLAYER_RADIUS: 17, INTERACT_RADIUS: 95,
+            VISION_SPOT_STEALTH: 45, VISION_SPOT_RUN: 85, SUSPICION_DECAY: 38,
             REP_MIN: 0, REP_MAX: 100,
-            COST_VENDING: 25,
-            COST_PIE: 20,
-            MAX_INVENTORY: 5,
-            MAX_HISTORY: 24,
-            CAUGHT_COOLDOWN: 6,
-            VISION_RAYS: 18
+            COST_VENDING: 25, COST_PIE: 20,
+            MAX_INVENTORY: 5, MAX_HISTORY: 24,
+            CAUGHT_COOLDOWN: 6, VISION_RAYS: 18
         };
 
-        /* ============================================================================
-         * 1. ЗВУК
-         * ==========================================================================*/
+        /* ================= SOUND ================= */
         class SoundEffects {
-            constructor() {
-                this.enabled = true;
-                this.ctx = null;
-                this.lastStepTime = 0;
-                this.lastBlipTime = 0;
-            }
+            constructor() { this.enabled = true; this.ctx = null; this.lastStepTime = 0; this.lastBlipTime = 0; }
             init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
+                if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ctx = new A(); }
                 if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
             }
             playStep(mode = 'normal') {
@@ -333,108 +229,85 @@
                 const interval = mode === 'stealth' ? 0.45 : (mode === 'sprint' ? 0.19 : 0.27);
                 if (now - this.lastStepTime < interval) return;
                 this.lastStepTime = now;
-
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(mode === 'stealth' ? 80 : 125 + Math.random() * 25, now);
                 osc.frequency.exponentialRampToValueAtTime(40, now + 0.05);
                 gain.gain.setValueAtTime(mode === 'stealth' ? 0.02 : 0.05, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.055);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + 0.055);
             }
             playTypeBlip(pitch = 520) {
                 if (!this.enabled || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 if (now - this.lastBlipTime < 0.045) return;
                 this.lastBlipTime = now;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(pitch + (Math.random() - 0.5) * 65, now);
                 gain.gain.setValueAtTime(0.032, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.04);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + 0.04);
             }
             playSchoolBell() {
                 if (!this.enabled || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 for (let i = 0; i < 12; i++) {
                     const t = now + i * 0.065;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046, t);
                     gain.gain.setValueAtTime(0.055, t);
                     gain.gain.exponentialRampToValueAtTime(0.003, t + 0.055);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.06);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(t); osc.stop(t + 0.06);
                 }
             }
             playAlert() {
                 if (!this.enabled || !this.ctx) return;
                 const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(350, now);
                 osc.frequency.linearRampToValueAtTime(210, now + 0.24);
                 gain.gain.setValueAtTime(0.08, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.26);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + 0.26);
             }
             playReward() {
                 if (!this.enabled || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
                     const t = now + idx * 0.07;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
+                    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(freq, t);
                     gain.gain.setValueAtTime(0.075, t);
                     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.16);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(t); osc.stop(t + 0.16);
                 });
             }
             playCoin() {
                 if (!this.enabled || !this.ctx) return;
                 const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
+                const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(987, now);
                 osc.frequency.setValueAtTime(1318, now + 0.07);
                 gain.gain.setValueAtTime(0.07, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.21);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + 0.21);
             }
         }
         const sfx = new SoundEffects();
 
-        /* ============================================================================
-         * 2. КАРТА
-         * ==========================================================================*/
-        const WORLD_W = 1800;
-        const WORLD_H = 1200;
-        const WALL_HEIGHT = 44;
+        /* ================= WORLD ================= */
+        const WORLD_W = 1800, WORLD_H = 1200, WALL_HEIGHT = 44;
 
         const ROOMS = [
             { id: 'classroom', name: 'Кабинет Математики №24', x: 60, y: 60, w: 620, h: 460, texKey: 'wood', icon: '📐' },
@@ -478,8 +351,7 @@
         ];
 
         const PLANTS = [
-            { x: 90, y: 90 }, { x: 645, y: 90 },
-            { x: 1155, y: 90 }, { x: 1705, y: 90 },
+            { x: 90, y: 90 }, { x: 645, y: 90 }, { x: 1155, y: 90 }, { x: 1705, y: 90 },
             { x: 95, y: 1090 }, { x: 1705, y: 1090 }
         ];
 
@@ -499,8 +371,7 @@
             const sCtx = staticFloorCanvas.getContext('2d');
             const textures = {};
 
-            const woodC = document.createElement('canvas');
-            woodC.width = 128; woodC.height = 128;
+            const woodC = document.createElement('canvas'); woodC.width = 128; woodC.height = 128;
             const wCtx = woodC.getContext('2d');
             wCtx.fillStyle = '#e7cfa8'; wCtx.fillRect(0, 0, 128, 128);
             for (let r = 0; r < 4; r++) {
@@ -512,34 +383,27 @@
             }
             textures.wood = sCtx.createPattern(woodC, 'repeat');
 
-            const tileC = document.createElement('canvas');
-            tileC.width = 80; tileC.height = 80;
+            const tileC = document.createElement('canvas'); tileC.width = 80; tileC.height = 80;
             const tCtx = tileC.getContext('2d');
             tCtx.fillStyle = '#fef3c7'; tCtx.fillRect(0, 0, 80, 80);
-            tCtx.fillStyle = '#fde68a';
-            tCtx.fillRect(0, 0, 40, 40); tCtx.fillRect(40, 40, 40, 40);
+            tCtx.fillStyle = '#fde68a'; tCtx.fillRect(0, 0, 40, 40); tCtx.fillRect(40, 40, 40, 40);
             textures.canteenTile = sCtx.createPattern(tileC, 'repeat');
 
-            const corrC = document.createElement('canvas');
-            corrC.width = 96; corrC.height = 96;
+            const corrC = document.createElement('canvas'); corrC.width = 96; corrC.height = 96;
             const cCtx = corrC.getContext('2d');
             cCtx.fillStyle = '#e2e8f0'; cCtx.fillRect(0, 0, 96, 96);
             cCtx.strokeStyle = '#cbd5e1'; cCtx.lineWidth = 2;
             cCtx.strokeRect(0, 0, 48, 48); cCtx.strokeRect(48, 48, 48, 48);
-            cCtx.fillStyle = '#94a3b8';
-            cCtx.fillRect(14, 16, 3, 3); cCtx.fillRect(68, 72, 3, 3);
+            cCtx.fillStyle = '#94a3b8'; cCtx.fillRect(14, 16, 3, 3); cCtx.fillRect(68, 72, 3, 3);
             textures.corridor = sCtx.createPattern(corrC, 'repeat');
 
-            const loungeC = document.createElement('canvas');
-            loungeC.width = 64; loungeC.height = 64;
+            const loungeC = document.createElement('canvas'); loungeC.width = 64; loungeC.height = 64;
             const lCtx = loungeC.getContext('2d');
             lCtx.fillStyle = '#dcfce7'; lCtx.fillRect(0, 0, 64, 64);
-            lCtx.fillStyle = 'rgba(22, 163, 74, 0.08)';
-            lCtx.fillRect(0, 0, 32, 32); lCtx.fillRect(32, 32, 32, 32);
+            lCtx.fillStyle = 'rgba(22, 163, 74, 0.08)'; lCtx.fillRect(0, 0, 32, 32); lCtx.fillRect(32, 32, 32, 32);
             textures.lounge = sCtx.createPattern(loungeC, 'repeat');
 
-            const gymC = document.createElement('canvas');
-            gymC.width = 96; gymC.height = 96;
+            const gymC = document.createElement('canvas'); gymC.width = 96; gymC.height = 96;
             const gCtx = gymC.getContext('2d');
             gCtx.fillStyle = '#fed7aa'; gCtx.fillRect(0, 0, 96, 96);
             gCtx.strokeStyle = 'rgba(234, 88, 12, 0.2)';
@@ -549,30 +413,23 @@
             ROOMS.forEach(room => {
                 sCtx.fillStyle = textures[room.texKey] || '#e2e8f0';
                 sCtx.fillRect(room.x, room.y, room.w, room.h);
-
                 const grad = sCtx.createLinearGradient(room.x, room.y, room.x, room.y + 26);
                 grad.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
                 grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
                 sCtx.fillStyle = grad;
                 sCtx.fillRect(room.x, room.y, room.w, 26);
-
                 sCtx.font = '900 20px Nunito, sans-serif';
                 sCtx.fillStyle = 'rgba(15, 23, 42, 0.16)';
                 sCtx.textAlign = 'center';
                 sCtx.fillText(`${room.icon} ${room.name.toUpperCase()}`, room.x + room.w / 2, room.y + room.h / 2);
             });
 
-            sCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-            sCtx.lineWidth = 4;
+            sCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; sCtx.lineWidth = 4;
             sCtx.strokeRect(960, 850, 740, 260);
-            sCtx.beginPath();
-            sCtx.arc(1330, 980, 55, 0, Math.PI * 2);
-            sCtx.stroke();
+            sCtx.beginPath(); sCtx.arc(1330, 980, 55, 0, Math.PI * 2); sCtx.stroke();
         }
 
-        /* ============================================================================
-         * 3. ПРЕДМЕТЫ, РАСПИСАНИЕ, КВЕСТЫ, NPC
-         * ==========================================================================*/
+        /* ================= DATA ================= */
         const ITEMS_DB = {
             'Пирожок с повидлом': { name: 'Пирожок с повидлом', icon: '🥟', desc: '+25% сытости и +15% настроения' },
             'Сосиска в тесте': { name: 'Сосиска в тесте', icon: '🌭', desc: '+35% сытости и +20% настроения' },
@@ -584,8 +441,8 @@
         const SCHEDULE_PHASES = [
             { id: 'break1', name: '🔔 Перемена 1', duration: 38, isLesson: false, lessonType: 'none', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30', announce: 'Перемена! Ученики болтают, Макс у автомата, а Директор вышел в коридор.' },
             { id: 'lesson_math', name: '📐 Урок 1: Математика', duration: 50, isLesson: true, lessonType: 'math', badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/40', announce: 'Звонок на Математику! Садись за свою парту в Кабинете №24!' },
-            { id: 'break2', name: '🍔 Большая Перемена', duration: 42, isLesson: false, lessonType: 'none', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30', announce: 'Большая перемена! Все идут в буфет и зону отдыха. Осторожно, Директор патрулирует коридор!' },
-            { id: 'lesson_pe', name: '🏀 Урок 2: Физ-ра', duration: 48, isLesson: true, lessonType: 'pe', badgeClass: 'bg-sky-500/25 text-sky-300 border-sky-400/40', announce: 'Звонок на Физкультуру! Беги в Спортзал (правый нижний угол школы)!' }
+            { id: 'break2', name: '🍔 Большая Перемена', duration: 42, isLesson: false, lessonType: 'none', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30', announce: 'Большая перемена! Осторожно, Директор патрулирует коридор!' },
+            { id: 'lesson_pe', name: '🏀 Урок 2: Физ-ра', duration: 48, isLesson: true, lessonType: 'pe', badgeClass: 'bg-sky-500/25 text-sky-300 border-sky-400/40', announce: 'Звонок на Физкультуру! Беги в Спортзал!' }
         ];
 
         const QUESTS = [
@@ -596,45 +453,35 @@
         ];
 
         const NPCS = [
-            { id: 'teacher', name: 'Марья Ивановна', role: 'Учительница математики', avatar: '👩‍🏫', voicePitch: 620, headerGradient: 'from-rose-600/90 to-red-700/90', bodyColor: '#be123c', hairColor: '#94a3b8', x: 210, y: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 330, visionFov: 0.72, aiTimer: 0, activityText: 'Проверяет тетради', speechBubble: '', speechTimer: 0, personality: 'Строгая, но справедливая учительница математики. На уроке следит, чтобы все сидели за партами. На перемене пьёт чай в буфете или у доски.', quickReplies: ['Здравствуйте, Марья Ивановна!', 'Можно выйти к доске решить пример?', 'Какое домашнее задание?'], fallbackReplies: ['Садись за парту и повтори интегралы!', 'Дисциплина — залог пятёрки по математике!'], history: [] },
-            { id: 'director', name: 'Борис Сергеевич', role: 'Директор школы', avatar: '👔', voicePitch: 320, headerGradient: 'from-slate-700/95 to-slate-900/95', bodyColor: '#1e293b', hairColor: '#cbd5e1', x: 860, y: 650, hasVision: true, visionAngle: 0, visionRange: 320, visionFov: 0.65, aiTimer: 0, activityText: 'Следит за порядком', speechBubble: '', speechTimer: 0, personality: 'Солидный директор школы в строгом костюме. Не терпит беготни по коридорам на перемене! Уважает вежливых и умных учеников.', quickReplies: ['Добрый день, Борис Сергеевич!', 'Я иду шагом, не бегаю!', 'Школа выглядит отлично!'], fallbackReplies: ['В коридоре не бегать! Школа — храм знаний.', 'Рад видеть примерного ученика.'], history: [] },
-            { id: 'nerd', name: 'Димон', role: 'Отличник и мастер шпор', avatar: '🤓', voicePitch: 560, headerGradient: 'from-blue-600/90 to-cyan-600/90', bodyColor: '#0284c7', hairColor: '#451a03', x: 365, y: 315, hasVision: false, aiTimer: 1.5, activityText: 'Зубрит конспект', speechBubble: '', speechTimer: 0, personality: 'Умный очкарик-отличник. На перемене читает учебник у шкафчиков или в классе. Может дать шпаргалку по алгебре, если попросить по-дружески или угостить едой.', quickReplies: ['Димон, дай шпаргалку по алгебре!', 'Что будет на контрольной?', 'Держи пятюню, бро!'], fallbackReplies: ['Тсс, держи шпаргалку, только не спались училке!', 'Я уже все задачи со звёздочкой прорешал.'], history: [] },
-            { id: 'bully', name: 'Макс', role: 'Главный приколист', avatar: '😎', voicePitch: 410, headerGradient: 'from-purple-600/90 to-indigo-700/90', bodyColor: '#7e22ce', hairColor: '#1e293b', x: 225, y: 900, hasVision: false, aiTimer: 0.7, activityText: 'Трясёт автомат 🥤', speechBubble: '', speechTimer: 0, personality: 'Весёлый хулиган в тёмных очках. На перемене трясёт автомат с газировкой, пускает бумажные самолётики и травит шутки Алине.', quickReplies: ['Здарова, Макс! Чё мутишь?', 'Запусти самолётик!', 'Угости жвачкой по секрету!'], fallbackReplies: ['Йоу, чел! Автомат почти сдался, ща выпадет банка!', 'Главное — не попадайся директору на глаза, ха-ха!'], history: [] },
-            { id: 'gossip', name: 'Алина', role: 'Модница и блогерша', avatar: '💅', voicePitch: 680, headerGradient: 'from-pink-500/90 to-rose-500/90', bodyColor: '#ec4899', hairColor: '#facc15', x: 780, y: 600, hasVision: false, aiTimer: 2.1, activityText: 'Делает селфи 📸', speechBubble: '', speechTimer: 0, personality: 'Модница и королева сплетен. На перемене снимает кружочки у шкафчиков, болтает с Максом или покупает чай в буфете.', quickReplies: ['Топовый прикид, Алина!', 'Какие свежие сплетни?', 'Снимем тикток на перемене?'], fallbackReplies: ['Омайгад, слышал, что Макс опять сломал автомат?!', 'У тебя сегодня прям стопроцентный вайб!'], history: [] },
-            { id: 'cook', name: 'Тётя Зина', role: 'Хозяйка буфета', avatar: '👩‍🍳', voicePitch: 490, headerGradient: 'from-amber-500/90 to-orange-600/90', bodyColor: '#d97706', hairColor: '#f8fafc', x: 1550, y: 230, hasVision: false, aiTimer: 0, activityText: 'Печёт пирожки 🥟', speechBubble: '', speechTimer: 0, personality: 'Добрая буфетчица. Называет игрока «касатик». Продаёт горячие пирожки и сосиски в тесте за школьные рубли.', quickReplies: ['Здравствуйте! Что вкусного?', 'Можно пирожок за счёт заведения?', 'Вы лучшая, Тётя Зина!'], fallbackReplies: ['Кушай хорошо, касатик, пятёрки сами придут!', 'Свежие пирожки с повидлом, налетай!'], history: [] },
-            { id: 'pe_teacher', name: 'Виктор Петрович', role: 'Физрук со свистком', avatar: '🏃‍♂️', voicePitch: 380, headerGradient: 'from-emerald-600/90 to-teal-700/90', bodyColor: '#059669', hairColor: '#334155', x: 1240, y: 920, hasVision: true, visionAngle: Math.PI, visionRange: 310, visionFov: 0.65, aiTimer: 0, activityText: 'Делает приседания', speechBubble: '', speechTimer: 0, personality: 'Бодрый физрук. На перемене пьёт газировку и делает разминку, а на 2-м уроке принимает нормативы на турнике в спортзале!', quickReplies: ['Физкульт-привет, Виктор Петрович!', 'Я готов сдать норматив на турнике!', 'Как накачать бицепс?'], fallbackReplies: ['Фьють! Раз-два, выше подбородок, чемпион!', 'В здоровом теле — здоровый дух!'], history: [] }
+            { id: 'teacher', name: 'Марья Ивановна', role: 'Учительница математики', avatar: '👩‍🏫', voicePitch: 620, headerGradient: 'from-rose-600/90 to-red-700/90', bodyColor: '#be123c', hairColor: '#94a3b8', x: 210, y: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 330, visionFov: 0.72, aiTimer: 0, activityText: 'Проверяет тетради', speechBubble: '', speechTimer: 0, personality: 'Строгая, но справедливая учительница математики. На уроке следит, чтобы все сидели за партами.', quickReplies: ['Здравствуйте, Марья Ивановна!', 'Можно выйти к доске?', 'Какое домашнее задание?'], fallbackReplies: ['Садись за парту и повтори интегралы!', 'Дисциплина — залог пятёрки!'], history: [] },
+            { id: 'director', name: 'Борис Сергеевич', role: 'Директор школы', avatar: '👔', voicePitch: 320, headerGradient: 'from-slate-700/95 to-slate-900/95', bodyColor: '#1e293b', hairColor: '#cbd5e1', x: 860, y: 650, hasVision: true, visionAngle: 0, visionRange: 320, visionFov: 0.65, aiTimer: 0, activityText: 'Следит за порядком', speechBubble: '', speechTimer: 0, personality: 'Солидный директор. Не терпит беготни по коридорам!', quickReplies: ['Добрый день, Борис Сергеевич!', 'Я иду шагом, не бегаю!', 'Школа выглядит отлично!'], fallbackReplies: ['В коридоре не бегать! Школа — храм знаний.', 'Рад видеть примерного ученика.'], history: [] },
+            { id: 'nerd', name: 'Димон', role: 'Отличник и мастер шпор', avatar: '🤓', voicePitch: 560, headerGradient: 'from-blue-600/90 to-cyan-600/90', bodyColor: '#0284c7', hairColor: '#451a03', x: 365, y: 315, hasVision: false, aiTimer: 1.5, activityText: 'Зубрит конспект', speechBubble: '', speechTimer: 0, personality: 'Умный очкарик-отличник. Может дать шпаргалку по алгебре.', quickReplies: ['Димон, дай шпаргалку!', 'Что будет на контрольной?', 'Держи пятюню, бро!'], fallbackReplies: ['Тсс, держи шпаргалку, только не спались!', 'Я уже все задачи со звёздочкой прорешал.'], history: [] },
+            { id: 'bully', name: 'Макс', role: 'Главный приколист', avatar: '😎', voicePitch: 410, headerGradient: 'from-purple-600/90 to-indigo-700/90', bodyColor: '#7e22ce', hairColor: '#1e293b', x: 225, y: 900, hasVision: false, aiTimer: 0.7, activityText: 'Трясёт автомат 🥤', speechBubble: '', speechTimer: 0, personality: 'Весёлый хулиган. Трясёт автомат и пускает самолётики.', quickReplies: ['Здарова, Макс!', 'Запусти самолётик!', 'Угости жвачкой!'], fallbackReplies: ['Йоу, чел! Автомат почти сдался!', 'Главное — не попадайся директору!'], history: [] },
+            { id: 'gossip', name: 'Алина', role: 'Модница и блогерша', avatar: '💅', voicePitch: 680, headerGradient: 'from-pink-500/90 to-rose-500/90', bodyColor: '#ec4899', hairColor: '#facc15', x: 780, y: 600, hasVision: false, aiTimer: 2.1, activityText: 'Делает селфи 📸', speechBubble: '', speechTimer: 0, personality: 'Королева сплетен. Снимает кружочки у шкафчиков.', quickReplies: ['Топовый прикид!', 'Какие сплетни?', 'Снимем тикток?'], fallbackReplies: ['Омайгад, Макс опять сломал автомат?!', 'У тебя сегодня стопроцентный вайб!'], history: [] },
+            { id: 'cook', name: 'Тётя Зина', role: 'Хозяйка буфета', avatar: '👩‍🍳', voicePitch: 490, headerGradient: 'from-amber-500/90 to-orange-600/90', bodyColor: '#d97706', hairColor: '#f8fafc', x: 1550, y: 230, hasVision: false, aiTimer: 0, activityText: 'Печёт пирожки 🥟', speechBubble: '', speechTimer: 0, personality: 'Добрая буфетчица. Называет игрока «касатик».', quickReplies: ['Что вкусного?', 'Можно пирожок?', 'Вы лучшая, Тётя Зина!'], fallbackReplies: ['Кушай хорошо, касатик, пятёрки сами придут!', 'Свежие пирожки с повидлом, налетай!'], history: [] },
+            { id: 'pe_teacher', name: 'Виктор Петрович', role: 'Физрук со свистком', avatar: '🏃‍♂️', voicePitch: 380, headerGradient: 'from-emerald-600/90 to-teal-700/90', bodyColor: '#059669', hairColor: '#334155', x: 1240, y: 920, hasVision: true, visionAngle: Math.PI, visionRange: 310, visionFov: 0.65, aiTimer: 0, activityText: 'Делает приседания', speechBubble: '', speechTimer: 0, personality: 'Бодрый физрук. Принимает нормативы на турнике.', quickReplies: ['Физкульт-привет!', 'Готов сдать норматив!', 'Как накачать бицепс?'], fallbackReplies: ['Фьють! Раз-два, выше подбородок, чемпион!', 'В здоровом теле — здоровый дух!'], history: [] }
         ];
 
-        /* ============================================================================
-         * 4. СОСТОЯНИЕ
-         * ==========================================================================*/
+        /* ================= STATE ================= */
         const gameState = {
+            started: false,
             player: { x: 365, y: 422, radius: CFG.PLAYER_RADIUS, speed: CFG.PLAYER_SPEED, stealthMode: false, sprintMode: false, walkCycle: 0 },
-            reputation: 50,
-            coins: 65,
-            energy: 85,
-            mood: 80,
+            reputation: 50, coins: 65, energy: 85, mood: 80,
             grades: { math: 4, pe: 4, behavior: 5 },
-            suspicion: 0,
-            caughtCooldown: 0,
+            suspicion: 0, caughtCooldown: 0,
             inventory: [{ ...ITEMS_DB['Газировка «Школьная»'] }],
             gameMinutes: 8 * 60 + 45,
             phaseIndex: 0,
             phaseTimer: SCHEDULE_PHASES[0].duration,
-            activeNpc: null,
-            nearbyTarget: null,
-            isDialogueOpen: false,
-            isMiniGameOpen: false,
-            isGenerating: false,
+            activeNpc: null, nearbyTarget: null,
+            isDialogueOpen: false, isMiniGameOpen: false, isGenerating: false,
             keys: {},
             joystick: { active: false, dx: 0, dy: 0 },
             paperPlanes: []
         };
 
-        /* ============================================================================
-         * 5. GEMINI API
-         * ==========================================================================*/
-        const apiKey = ""; // Вставь свой ключ Gemini
+        /* ================= GEMINI ================= */
+        const apiKey = ""; // ← вставь ключ Gemini (или оставь пустым — будет локальный fallback)
         const GEMINI_MODEL = "gemini-3-flash-preview";
 
         function localFallback(npc, userMessage) {
@@ -653,18 +500,10 @@
 
         async function fetchGeminiDialogue(npc, userMessage, isCaughtEvent = false) {
             if (!apiKey) return localFallback(npc, userMessage);
-
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
             const phase = SCHEDULE_PHASES[gameState.phaseIndex];
             const invText = gameState.inventory.map(i => i.name).join(', ') || 'пусто';
-
-            const systemPrompt = `
-Ты отыгрываешь персонажа в юмористической 2.5D-игре про российскую школу.
-Персонаж: ${npc.name} (${npc.role}). Характер: ${npc.personality}
-Сейчас: ${phase.name}. Твоё занятие прямо сейчас: ${npc.activityText}.
-Статы игрока: Репутация ${gameState.reputation}, Рубли ${gameState.coins}₽, Сытость ${gameState.energy}%, Оценки (Математика: ${gameState.grades.math}, Физ-ра: ${gameState.grades.pe}). Рюкзак: ${invText}.
-${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрока на нарушении правил (бег по коридору или прогул урока)! Отругай его в своём стиле!' : ''}
-Ответь ярко и живо (1-2 коротких предложения, до 190 символов). Можешь подарить предмет ('Шпаргалка по алгебре', 'Жвачка по секрету', 'Пирожок с повидлом', 'Газировка «Школьная»') или изменить репутацию/рубли. Верни строго JSON.`;
+            const systemPrompt = `Ты персонаж игры про российскую школу. Персонаж: ${npc.name} (${npc.role}). Характер: ${npc.personality}. Сейчас: ${phase.name}. Занятие: ${npc.activityText}. Статы: Репутация ${gameState.reputation}, Рубли ${gameState.coins}₽, Сытость ${gameState.energy}%, Математика ${gameState.grades.math}, Физ-ра ${gameState.grades.pe}. Рюкзак: ${invText}. ${isCaughtEvent ? 'ВНИМАНИЕ: ты только что поймал игрока на нарушении! Отругай его в своём стиле!' : ''} Ответь 1-2 предложениями (до 190 символов). Можешь подарить предмет ('Шпаргалка по алгебре', 'Жвачка по секрету', 'Пирожок с повидлом', 'Газировка «Школьная»') или изменить репутацию/рубли. Верни строго JSON.`;
 
             const contents = npc.history.slice(-6).map(m => ({
                 role: m.sender === 'player' ? 'user' : 'model',
@@ -674,7 +513,6 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
 
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 6000);
-
             try {
                 const res = await fetch(url, {
                     method: 'POST',
@@ -684,23 +522,17 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                         contents,
                         systemInstruction: { parts: [{ text: systemPrompt }] },
                         generationConfig: {
-                            temperature: 0.85,
-                            responseMimeType: "application/json",
+                            temperature: 0.85, responseMimeType: "application/json",
                             responseSchema: {
                                 type: "OBJECT",
-                                properties: {
-                                    reply: { type: "STRING" },
-                                    reputationDelta: { type: "INTEGER" },
-                                    coinsDelta: { type: "INTEGER" },
-                                    giftItem: { type: "STRING" }
-                                },
+                                properties: { reply: { type: "STRING" }, reputationDelta: { type: "INTEGER" }, coinsDelta: { type: "INTEGER" }, giftItem: { type: "STRING" } },
                                 required: ["reply", "reputationDelta", "coinsDelta", "giftItem"]
                             }
                         }
                     })
                 });
                 clearTimeout(timeoutId);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
                 return {
@@ -715,19 +547,14 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             }
         }
 
-        /* ============================================================================
-         * 6. ПЕЧАТНАЯ МАШИНКА (с таймером на элемент)
-         * ==========================================================================*/
+        /* ================= TYPEWRITER ================= */
         const activeTypewriters = new WeakMap();
-
         function streamTextIntoBubble(bubbleEl, fullText, pitch, onDone) {
             const prev = activeTypewriters.get(bubbleEl);
             if (prev) clearInterval(prev);
-
             let i = 0;
             bubbleEl.textContent = '';
             const box = document.getElementById('chatMessages');
-
             const timer = setInterval(() => {
                 if (i >= fullText.length) {
                     clearInterval(timer);
@@ -744,23 +571,14 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             activeTypewriters.set(bubbleEl, timer);
         }
 
-        /* ============================================================================
-         * 7. СИМУЛЯЦИЯ NPC
-         * ==========================================================================*/
+        /* ================= NPC SIMULATION ================= */
         let ambientChatTimer = 7;
-
         function updateNpcSimulation(dt) {
             const phase = SCHEDULE_PHASES[gameState.phaseIndex];
-
             NPCS.forEach(npc => {
                 npc.aiTimer += dt;
-                if (npc.speechTimer > 0) {
-                    npc.speechTimer -= dt;
-                    if (npc.speechTimer <= 0) npc.speechBubble = '';
-                }
-
-                let targetX = npc.x;
-                let targetY = npc.y;
+                if (npc.speechTimer > 0) { npc.speechTimer -= dt; if (npc.speechTimer <= 0) npc.speechBubble = ''; }
+                let targetX = npc.x, targetY = npc.y;
 
                 if (npc.id === 'teacher') {
                     if (phase.lessonType === 'math') {
@@ -772,17 +590,11 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                             ? -Math.PI / 2 + Math.sin(npc.aiTimer * 2) * 0.2
                             : Math.PI / 2 + Math.sin((cycle - 4.6) * 1.5) * 0.65;
                     } else {
-                        if (phase.id === 'break2') {
-                            targetX = 1320; targetY = 250;
-                            npc.activityText = 'Пьёт чай в буфете ☕';
-                        } else {
-                            targetX = 210; targetY = 205;
-                            npc.activityText = 'Проверяет тетради 📝';
-                        }
+                        if (phase.id === 'break2') { targetX = 1320; targetY = 250; npc.activityText = 'Пьёт чай в буфете ☕'; }
+                        else { targetX = 210; targetY = 205; npc.activityText = 'Проверяет тетради 📝'; }
                         npc.hasVision = false;
                     }
                 }
-
                 if (npc.id === 'director') {
                     if (!phase.isLesson) {
                         npc.hasVision = true;
@@ -796,88 +608,47 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                         npc.activityText = 'У двери кабинета';
                     }
                 }
-
                 if (npc.id === 'nerd') {
-                    if (phase.lessonType === 'math') {
-                        targetX = 365; targetY = 315;
-                        npc.activityText = 'Решает задачи ✍️';
-                    } else if (phase.lessonType === 'pe') {
-                        targetX = 1180; targetY = 980;
-                        npc.activityText = 'Разминается в зале';
-                    } else {
-                        targetX = 540; targetY = 620;
-                        npc.activityText = 'Читает справочник 📖';
-                    }
+                    if (phase.lessonType === 'math') { targetX = 365; targetY = 315; npc.activityText = 'Решает задачи ✍️'; }
+                    else if (phase.lessonType === 'pe') { targetX = 1180; targetY = 980; npc.activityText = 'Разминается в зале'; }
+                    else { targetX = 540; targetY = 620; npc.activityText = 'Читает справочник 📖'; }
                 }
-
                 if (npc.id === 'bully') {
-                    if (phase.lessonType === 'pe') {
-                        targetX = 1280; targetY = 1020;
-                        npc.activityText = 'Качает пресс 💪';
-                    } else if (!phase.isLesson) {
+                    if (phase.lessonType === 'pe') { targetX = 1280; targetY = 1020; npc.activityText = 'Качает пресс 💪'; }
+                    else if (!phase.isLesson) {
                         targetX = 215 + Math.sin(npc.aiTimer * 1.3) * 18;
                         targetY = 900;
                         npc.activityText = 'Трясёт автомат 🥤';
                         if (Math.floor(npc.aiTimer * 10) % 75 === 0 && gameState.paperPlanes.length < 4) {
-                            gameState.paperPlanes.push({
-                                x: npc.x + 20, y: npc.y - 20,
-                                vx: 130 + Math.random() * 60,
-                                vy: -45 + Math.random() * 40,
-                                life: 4.5
-                            });
+                            gameState.paperPlanes.push({ x: npc.x + 20, y: npc.y - 20, vx: 130 + Math.random() * 60, vy: -45 + Math.random() * 40, life: 4.5 });
                             npc.speechBubble = '✈️ Полетел!';
                             npc.speechTimer = 2.2;
                         }
-                    } else {
-                        targetX = 215; targetY = 900;
-                        npc.activityText = 'Прогуливает алгебру 😎';
-                    }
+                    } else { targetX = 215; targetY = 900; npc.activityText = 'Прогуливает алгебру 😎'; }
                 }
-
                 if (npc.id === 'gossip') {
-                    if (phase.lessonType === 'math') {
-                        targetX = 530; targetY = 315;
-                        npc.activityText = 'Сидит в телефоне под партой';
-                    } else if (phase.lessonType === 'pe') {
-                        targetX = 1420; targetY = 910;
-                        npc.activityText = 'На физ-ре 👟';
-                    } else if (phase.id === 'break2') {
-                        targetX = 1460; targetY = 290;
-                        npc.activityText = 'Выбирает смузи в буфете';
-                    } else {
-                        targetX = 760 + Math.cos(npc.aiTimer * 0.7) * 35;
-                        targetY = 595;
-                        npc.activityText = 'Делает селфи у шкафчиков 📸';
-                    }
+                    if (phase.lessonType === 'math') { targetX = 530; targetY = 315; npc.activityText = 'Сидит в телефоне под партой'; }
+                    else if (phase.lessonType === 'pe') { targetX = 1420; targetY = 910; npc.activityText = 'На физ-ре 👟'; }
+                    else if (phase.id === 'break2') { targetX = 1460; targetY = 290; npc.activityText = 'Выбирает смузи в буфете'; }
+                    else { targetX = 760 + Math.cos(npc.aiTimer * 0.7) * 35; targetY = 595; npc.activityText = 'Делает селфи у шкафчиков 📸'; }
                 }
-
                 if (npc.id === 'cook') {
-                    targetX = 1550 + Math.sin(npc.aiTimer * 0.6) * 55;
-                    targetY = 230;
+                    targetX = 1550 + Math.sin(npc.aiTimer * 0.6) * 55; targetY = 230;
                     npc.activityText = phase.isLesson ? 'Лепит новые пирожки 🥟' : 'Раздаёт горячие обеды!';
                 }
-
                 if (npc.id === 'pe_teacher') {
                     if (phase.lessonType === 'pe') {
-                        targetX = 1220; targetY = 910;
-                        npc.activityText = 'Принимает нормативы ⏱️';
-                        npc.hasVision = true;
-                        npc.visionAngle = Math.sin(npc.aiTimer * 1.1) * 0.7;
+                        targetX = 1220; targetY = 910; npc.activityText = 'Принимает нормативы ⏱️';
+                        npc.hasVision = true; npc.visionAngle = Math.sin(npc.aiTimer * 1.1) * 0.7;
                     } else {
-                        targetX = 1260; targetY = 330;
-                        npc.activityText = 'Пьёт компот в буфете 🥤';
+                        targetX = 1260; targetY = 330; npc.activityText = 'Пьёт компот в буфете 🥤';
                         npc.hasVision = false;
                     }
                 }
 
-                const dx = targetX - npc.x;
-                const dy = targetY - npc.y;
+                const dx = targetX - npc.x, dy = targetY - npc.y;
                 const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist > 3) {
-                    const spd = 95;
-                    npc.x += (dx / dist) * spd * dt;
-                    npc.y += (dy / dist) * spd * dt;
-                }
+                if (dist > 3) { const spd = 95; npc.x += (dx / dist) * spd * dt; npc.y += (dy / dist) * spd * dt; }
             });
 
             ambientChatTimer -= dt;
@@ -892,10 +663,7 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 ];
                 const pick = chatter[Math.floor(Math.random() * chatter.length)];
                 const npc = NPCS.find(n => n.id === pick.id);
-                if (npc && !npc.speechBubble) {
-                    npc.speechBubble = pick.text;
-                    npc.speechTimer = 3.5;
-                }
+                if (npc && !npc.speechBubble) { npc.speechBubble = pick.text; npc.speechTimer = 3.5; }
             }
 
             for (let i = gameState.paperPlanes.length - 1; i >= 0; i--) {
@@ -907,50 +675,39 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             }
         }
 
-        /* ============================================================================
-         * 8. ГЕОМЕТРИЯ И ОБНАРУЖЕНИЕ
-         * ==========================================================================*/
+        /* ================= GEOMETRY ================= */
         function isPlayerAtOwnDesk() {
             const p = gameState.player;
             return (p.x >= 300 && p.x <= 430 && p.y >= 395 && p.y <= 452);
         }
-        function isPlayerInGym() {
-            const p = gameState.player;
-            return (p.x >= 920 && p.x <= 1740 && p.y >= 820 && p.y <= 1140);
-        }
 
-        // Точное пересечение отрезка и AABB (Liang–Barsky)
         function segmentIntersectsRect(x1, y1, x2, y2, rect) {
             const dx = x2 - x1, dy = y2 - y1;
             let t0 = 0, t1 = 1;
             const p = [-dx, dx, -dy, dy];
             const q = [x1 - rect.x, rect.x + rect.w - x1, y1 - rect.y, rect.y + rect.h - y1];
             for (let i = 0; i < 4; i++) {
-                if (p[i] === 0) {
-                    if (q[i] < 0) return false;
-                } else {
+                if (p[i] === 0) { if (q[i] < 0) return false; }
+                else {
                     const t = q[i] / p[i];
                     if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
-                    else          { if (t < t0) return false; if (t < t1) t1 = t; }
+                    else { if (t < t0) return false; if (t < t1) t1 = t; }
                 }
             }
             return true;
         }
 
-        // Точная дистанция до первого попадания луча в AABB
         function rayRectDistance(ox, oy, dx, dy, maxDist, rect) {
             let tmin = 0, tmax = maxDist;
-            if (Math.abs(dx) < 1e-9) {
-                if (ox < rect.x || ox > rect.x + rect.w) return -1;
-            } else {
+            if (Math.abs(dx) < 1e-9) { if (ox < rect.x || ox > rect.x + rect.w) return -1; }
+            else {
                 let ta = (rect.x - ox) / dx, tb = (rect.x + rect.w - ox) / dx;
                 if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
                 tmin = Math.max(tmin, ta); tmax = Math.min(tmax, tb);
                 if (tmin > tmax) return -1;
             }
-            if (Math.abs(dy) < 1e-9) {
-                if (oy < rect.y || oy > rect.y + rect.h) return -1;
-            } else {
+            if (Math.abs(dy) < 1e-9) { if (oy < rect.y || oy > rect.y + rect.h) return -1; }
+            else {
                 let ta = (rect.y - oy) / dy, tb = (rect.y + rect.h - oy) / dy;
                 if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
                 tmin = Math.max(tmin, ta); tmax = Math.min(tmax, tb);
@@ -977,13 +734,11 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             const dx = p.x - npc.x, dy = p.y - npc.y;
             const distSq = dx * dx + dy * dy;
             if (distSq > npc.visionRange * npc.visionRange) return false;
-
             const angleToPlayer = Math.atan2(dy, dx);
             let diff = angleToPlayer - npc.visionAngle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
             if (Math.abs(diff) > npc.visionFov / 2) return false;
-
             for (let i = 0; i < OBSTACLES.length; i++) {
                 const obs = OBSTACLES[i];
                 if (obs.blocksVision && segmentIntersectsRect(npc.x, npc.y, p.x, p.y, obs)) return false;
@@ -999,27 +754,19 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 || gameState.keys['ArrowUp'] || gameState.keys['ArrowDown'] || gameState.keys['ArrowLeft'] || gameState.keys['ArrowRight'];
             const isMovingFast = gameState.player.sprintMode && moving;
 
-            let spottedBy = null;
-            let reason = 'Учитель видит!';
-
+            let spottedBy = null, reason = 'Учитель видит!';
             if (gameState.caughtCooldown <= 0) {
                 for (const npc of NPCS) {
                     if (!canNpcSeePlayer(npc)) continue;
-
                     if (phase.lessonType === 'math' && npc.id === 'teacher') {
                         const inDialogueWithTeacher = gameState.isDialogueOpen && gameState.activeNpc && gameState.activeNpc.id === 'teacher';
-                        const notAtDesk = !isPlayerAtOwnDesk();
                         const inOtherDialogue = gameState.isDialogueOpen && !inDialogueWithTeacher;
-                        if (!inDialogueWithTeacher && (notAtDesk || inOtherDialogue)) {
-                            spottedBy = npc;
-                            reason = '👁️ Марья Ивановна видит!';
-                            break;
+                        if (!inDialogueWithTeacher && (!isPlayerAtOwnDesk() || inOtherDialogue)) {
+                            spottedBy = npc; reason = '👁️ Марья Ивановна видит!'; break;
                         }
                     }
                     if (!phase.isLesson && npc.id === 'director' && isMovingFast) {
-                        spottedBy = npc;
-                        reason = '👔 Директор: НЕ БЕГАТЬ!';
-                        break;
+                        spottedBy = npc; reason = '👔 Директор: НЕ БЕГАТЬ!'; break;
                     }
                 }
             }
@@ -1050,8 +797,7 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 gameState.grades.behavior = Math.max(2, gameState.grades.behavior - 1);
                 if (spottedBy.id === 'teacher') {
                     gameState.grades.math = Math.max(2, gameState.grades.math - 1);
-                    gameState.player.x = 365;
-                    gameState.player.y = 422;
+                    gameState.player.x = 365; gameState.player.y = 422;
                 }
                 sfx.playAlert();
                 updateHUD();
@@ -1061,9 +807,7 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             }
         }
 
-        /* ============================================================================
-         * 9. КВЕСТЫ, МИНИ-ИГРЫ, ДНЕВНИК
-         * ==========================================================================*/
+        /* ================= QUESTS / MINIGAMES ================= */
         function completeQuest(questId) {
             const q = QUESTS.find(item => item.id === questId);
             if (!q || q.done) return;
@@ -1081,63 +825,48 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             sfx.init();
             if (spot.id === 'my_desk') {
                 openMiniGame({
-                    icon: '🪑',
-                    title: 'Твоя школьная парта',
+                    icon: '🪑', title: 'Твоя школьная парта',
                     desc: 'Здесь ты в безопасности от взгляда учителя на уроке математики.',
                     html: `
                         <div class="space-y-2">
                             <button data-action="desk" data-mode="notes" class="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black rounded-xl text-sm">✍️ Списать конспект (+5⭐, -10% сытости)</button>
-                            <button data-action="desk" data-mode="rest" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-sm">😴 Вздремнуть на парте (+15% настроения)</button>
-                        </div>
-                    `
+                            <button data-action="desk" data-mode="rest" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-sm">😴 Вздремнуть (+15% настроения)</button>
+                        </div>`
                 });
             } else if (spot.id === 'chalkboard') {
                 const a = 12 + Math.floor(Math.random() * 18);
                 const b = 7 + Math.floor(Math.random() * 14);
                 const ans = a + b;
-                const wrong1 = ans + 3;
-                const wrong2 = ans - 4;
-                const opts = [ans, wrong1, wrong2].sort(() => Math.random() - 0.5);
+                const opts = [ans, ans + 3, ans - 4].sort(() => Math.random() - 0.5);
                 openMiniGame({
-                    icon: '📐',
-                    title: 'Пример у доски',
-                    desc: `Сколько будет ${a} + ${b}?`,
-                    html: `
-                        <div class="grid grid-cols-3 gap-2">
-                            ${opts.map(v => `<button data-action="board" data-correct="${v === ans}" class="py-3 bg-indigo-600 hover:bg-indigo-500 font-black text-lg rounded-xl">${v}</button>`).join('')}
-                        </div>
-                    `
+                    icon: '📐', title: 'Пример у доски', desc: `Сколько будет ${a} + ${b}?`,
+                    html: `<div class="grid grid-cols-3 gap-2">
+                        ${opts.map(v => `<button data-action="board" data-correct="${v === ans}" class="py-3 bg-indigo-600 hover:bg-indigo-500 font-black text-lg rounded-xl">${v}</button>`).join('')}
+                    </div>`
                 });
             } else if (spot.id === 'vending_machine') {
                 openMiniGame({
-                    icon: '🥤',
-                    title: 'Автомат с газировкой',
-                    desc: `У тебя в кармане ${gameState.coins}₽. Купить или потрясти как Макс?`,
-                    html: `
-                        <div class="space-y-2">
-                            <button data-action="vending" data-mode="buy" class="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-sm">💰 Купить газировку (25₽)</button>
-                            <button data-action="vending" data-mode="kick" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl text-sm">🦶 Пнуть автомат (50% шанс бесплатной банки, но шумно!)</button>
-                        </div>
-                    `
+                    icon: '🥤', title: 'Автомат с газировкой',
+                    desc: `У тебя ${gameState.coins}₽. Купить или потрясти?`,
+                    html: `<div class="space-y-2">
+                        <button data-action="vending" data-mode="buy" class="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-sm">💰 Купить газировку (25₽)</button>
+                        <button data-action="vending" data-mode="kick" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl text-sm">🦶 Пнуть автомат (шумно!)</button>
+                    </div>`
                 });
             } else if (spot.id === 'lockers_spot') {
                 if (Math.random() < 0.65) {
                     const found = 15 + Math.floor(Math.random() * 15);
                     gameState.coins += found;
                     sfx.playCoin();
-                    showToast(`В старом шкафчике нашлись забытые ${found}₽!`, '💰', 'bg-emerald-600 text-white');
+                    showToast(`В шкафчике нашлись забытые ${found}₽!`, '💰', 'bg-emerald-600 text-white');
                 } else {
                     showToast('В шкафчиках только сменка и старые тетрадки.', '👟');
                 }
                 updateHUD();
             } else if (spot.id === 'pullup_spot') {
                 openMiniGame({
-                    icon: '💪',
-                    title: 'Норматив на турнике',
-                    desc: 'Сделай подход на турнике для оценки по физкультуре!',
-                    html: `
-                        <button data-action="pullup" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-base">🔥 Подтянуться 10 раз! (-15% сытости)</button>
-                    `
+                    icon: '💪', title: 'Норматив на турнике', desc: 'Сделай подход для оценки по физкультуре!',
+                    html: `<button data-action="pullup" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-base">🔥 Подтянуться 10 раз! (-15% сытости)</button>`
                 });
             }
         }
@@ -1148,10 +877,10 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             if (type === 'notes') {
                 gameState.reputation = Math.min(100, gameState.reputation + 5);
                 gameState.energy = Math.max(10, gameState.energy - 10);
-                showToast('Конспект переписан! +5⭐ репутации', '✍️', 'bg-sky-600 text-white');
+                showToast('Конспект переписан! +5⭐', '✍️', 'bg-sky-600 text-white');
             } else {
                 gameState.mood = Math.min(100, gameState.mood + 15);
-                showToast('Отлично отдохнул за партой! +15% настроения', '😴', 'bg-emerald-600 text-white');
+                showToast('Отдохнул за партой! +15% настроения', '😴', 'bg-emerald-600 text-white');
             }
             updateHUD();
         }
@@ -1166,7 +895,7 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 completeQuest('q_board');
             } else {
                 sfx.playAlert();
-                showToast('Ошибка в вычислениях! Попробуй ещё раз.', '❌', 'bg-rose-600 text-white');
+                showToast('Ошибка! Попробуй ещё раз.', '❌', 'bg-rose-600 text-white');
             }
             updateHUD();
         }
@@ -1178,16 +907,16 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                     gameState.coins -= CFG.COST_VENDING;
                     addItemToInventory('Газировка «Школьная»');
                 } else {
-                    showToast('Не хватает рублей! Поищи мелочь в шкафчиках.', '💸', 'bg-rose-600 text-white');
+                    showToast('Не хватает рублей!', '💸', 'bg-rose-600 text-white');
                 }
             } else {
                 sfx.playAlert();
                 if (Math.random() < 0.5) {
                     addItemToInventory('Газировка «Школьная»');
-                    showToast('БАМ! Выпала бесплатная банка газировки!', '🥤', 'bg-amber-400 text-slate-950');
+                    showToast('БАМ! Бесплатная банка газировки!', '🥤', 'bg-amber-400 text-slate-950');
                 } else {
                     gameState.reputation = Math.max(0, gameState.reputation - 4);
-                    showToast('Грохот на всю школу! Автомат не поддался (-4⭐).', '🔊', 'bg-rose-600 text-white');
+                    showToast('Грохот на всю школу! -4⭐', '🔊', 'bg-rose-600 text-white');
                 }
             }
             updateHUD();
@@ -1221,7 +950,6 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             document.getElementById('diaryMathGrade').textContent = gameState.grades.math;
             document.getElementById('diaryPeGrade').textContent = gameState.grades.pe;
             document.getElementById('diaryBehaviorGrade').textContent = gameState.grades.behavior;
-
             const qList = document.getElementById('diaryQuestsList');
             qList.innerHTML = QUESTS.map(q => `
                 <div class="flex items-center justify-between p-2.5 rounded-2xl border ${q.done ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/60 border-white/10 text-slate-200'}">
@@ -1230,16 +958,12 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                         <span class="${q.done ? 'line-through opacity-75' : ''}">${q.title}</span>
                     </div>
                     <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-white/10 shrink-0">${q.reward}</span>
-                </div>
-            `).join('');
-
+                </div>`).join('');
             document.getElementById('diaryModal').classList.remove('hidden');
             document.getElementById('questBadgeDot').classList.add('hidden');
         }
 
-        /* ============================================================================
-         * 10. HUD, ИНВЕНТАРЬ, ТОСТЫ
-         * ==========================================================================*/
+        /* ================= HUD / INVENTORY ================= */
         function showToast(text, icon = '✨', colorClass = 'bg-slate-900/95 text-white') {
             const container = document.getElementById('toastContainer');
             while (container.children.length >= 4) container.firstChild.remove();
@@ -1248,10 +972,7 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             toast.innerHTML = `<span>${icon}</span><span>${text}</span>`;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('translate-y-[-8px]', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-[-8px]');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-[-8px]'); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
         let lastInvHash = '';
@@ -1265,7 +986,6 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
             const hash = gameState.inventory.map(i => i.name).join('|');
             if (hash === lastInvHash) return;
             lastInvHash = hash;
-
             const inv = document.getElementById('inventoryList');
             inv.innerHTML = '';
             if (gameState.inventory.length === 0) {
@@ -1296,7 +1016,7 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 showToast(`Использовано: ${item.name} (+15% настроения!)`, item.icon, 'bg-sky-600 text-white');
             } else if (item.name.includes('Шпаргалка')) {
                 gameState.grades.math = Math.min(5, gameState.grades.math + 1);
-                showToast(`Шпаргалка сработала! Оценка по Математике: ${gameState.grades.math}!`, '📝', 'bg-indigo-600 text-white');
+                showToast(`Шпаргалка сработала! Оценка: ${gameState.grades.math}!`, '📝', 'bg-indigo-600 text-white');
             }
             gameState.inventory.splice(idx, 1);
             updateHUD();
@@ -1315,28 +1035,23 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
         function updateSchedule(dt) {
             gameState.phaseTimer -= dt;
             gameState.gameMinutes += dt * 0.6;
-
             if (gameState.phaseTimer <= 0) {
                 gameState.phaseIndex = (gameState.phaseIndex + 1) % SCHEDULE_PHASES.length;
                 const phase = SCHEDULE_PHASES[gameState.phaseIndex];
                 gameState.phaseTimer = phase.duration;
                 sfx.playSchoolBell();
-
                 const badge = document.getElementById('periodBadge');
                 badge.textContent = phase.name;
                 badge.className = `px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide border whitespace-nowrap ${phase.badgeClass}`;
                 showToast(phase.announce, '🔔', 'bg-indigo-600 text-white');
             }
-
             const h = Math.floor(gameState.gameMinutes / 60) % 24;
             const m = Math.floor(gameState.gameMinutes % 60);
             document.getElementById('hudClock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
             document.getElementById('hudPeriodTimer').textContent = `${Math.ceil(gameState.phaseTimer)}с`;
         }
 
-        /* ============================================================================
-         * 11. ДИАЛОГИ
-         * ==========================================================================*/
+        /* ================= DIALOGUE ================= */
         function openDialogue(npc, isCaughtEvent = false) {
             sfx.init();
             gameState.activeNpc = npc;
@@ -1359,15 +1074,11 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 b1.className = 'px-2.5 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] rounded-xl shadow transition active:scale-95';
                 b1.textContent = `🥟 Пирожок (${CFG.COST_PIE}₽)`;
                 b1.onclick = () => {
-                    if (gameState.coins < CFG.COST_PIE) {
-                        showToast('Нужно 20₽! Поищи мелочь в шкафчиках.', '💰', 'bg-rose-600 text-white');
-                        return;
-                    }
+                    if (gameState.coins < CFG.COST_PIE) { showToast('Нужно 20₽!', '💰', 'bg-rose-600 text-white'); return; }
                     gameState.coins -= CFG.COST_PIE;
                     addItemToInventory('Пирожок с повидлом');
                     completeQuest('q_pie');
                     updateHUD();
-
                     const playerMsg = 'Спасибо, Тётя Зина!';
                     npc.history.push({ sender: 'player', text: playerMsg });
                     appendChatBubble('player', playerMsg);
@@ -1392,4 +1103,588 @@ ${isCaughtEvent ? 'ВАЖНО: Ты только что поймал игрок�
                 btn.className = 'shrink-0 px-2.5 py-1 bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 rounded-xl text-[11px] font-bold transition active:scale-95';
                 btn.textContent = phrase;
                 btn.onclick = () => { if (!gameState.isGenerating) sendPlayerMessage(phrase); };
-                qr.appendChild
+                qr.appendChild(btn);
+            });
+
+            document.getElementById('dialogueDock').classList.remove('hidden');
+            document.getElementById('desktopInteractPrompt').classList.add('hidden');
+
+            if (isCaughtEvent) {
+                gameState.suspicion = 0;
+                triggerAiReply(npc, '*Меня только что поймали на нарушении школьных правил!*', true);
+            } else if (npc.history.length === 0) {
+                const intro = `Привет! Я сейчас: ${npc.activityText.toLowerCase()}. О чём поболтаем?`;
+                npc.history.push({ sender: 'npc', text: intro });
+                const b = appendChatBubble('npc', '');
+                streamTextIntoBubble(b, intro, npc.voicePitch);
+            }
+
+            if (window.innerWidth >= 640) {
+                setTimeout(() => document.getElementById('chatInput').focus(), 60);
+            }
+        }
+
+        function closeDialogue() {
+            gameState.isDialogueOpen = false;
+            gameState.activeNpc = null;
+            document.getElementById('dialogueDock').classList.add('hidden');
+            document.body.classList.remove('dialogue-open');
+        }
+
+        function appendChatBubble(sender, text) {
+            const box = document.getElementById('chatMessages');
+            const wrap = document.createElement('div');
+            const isPlayer = sender === 'player';
+            wrap.className = `flex ${isPlayer ? 'justify-end' : 'justify-start'}`;
+            const b = document.createElement('div');
+            b.className = isPlayer
+                ? 'max-w-[82%] bg-indigo-500/90 text-white px-3 py-1.5 rounded-2xl rounded-br-sm font-semibold leading-snug shadow'
+                : 'max-w-[86%] bg-white/10 text-slate-100 border border-white/15 px-3 py-1.5 rounded-2xl rounded-bl-sm font-semibold leading-snug shadow';
+            b.textContent = text;
+            wrap.appendChild(b);
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+            return b;
+        }
+
+        async function sendPlayerMessage(text) {
+            const trimmed = text.trim();
+            if (!trimmed || !gameState.activeNpc || gameState.isGenerating) return;
+            const npc = gameState.activeNpc;
+            sfx.playTypeBlip(720);
+            npc.history.push({ sender: 'player', text: trimmed });
+            appendChatBubble('player', trimmed);
+            document.getElementById('chatInput').value = '';
+            await triggerAiReply(npc, trimmed, false);
+        }
+
+        async function triggerAiReply(npc, promptText, isCaught) {
+            const btn = document.getElementById('btnSendChat');
+            gameState.isGenerating = true;
+            btn.disabled = true;
+
+            const bubble = appendChatBubble('npc', '💭 ...');
+            const res = await fetchGeminiDialogue(npc, promptText, isCaught);
+
+            gameState.isGenerating = false;
+            btn.disabled = false;
+            npc.history.push({ sender: 'npc', text: res.reply });
+            if (npc.history.length > CFG.MAX_HISTORY) npc.history.splice(0, npc.history.length - CFG.MAX_HISTORY);
+            streamTextIntoBubble(bubble, res.reply, npc.voicePitch);
+
+            if (res.reputationDelta !== 0) {
+                gameState.reputation = Math.max(0, Math.min(100, gameState.reputation + res.reputationDelta));
+                showToast(`Репутация: ${res.reputationDelta > 0 ? '+' : ''}${res.reputationDelta}`, '⭐', res.reputationDelta > 0 ? 'bg-amber-400 text-slate-950' : 'bg-rose-600 text-white');
+            }
+            if (res.coinsDelta !== 0) {
+                gameState.coins = Math.max(0, gameState.coins + res.coinsDelta);
+                showToast(`Рубли: ${res.coinsDelta > 0 ? '+' : ''}${res.coinsDelta}₽`, '💰', 'bg-emerald-600 text-white');
+            }
+            if (res.giftItem) addItemToInventory(res.giftItem);
+            updateHUD();
+        }
+
+        /* ================= CANVAS & RENDER ================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let viewW = window.innerWidth, viewH = window.innerHeight;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            viewW = window.innerWidth; viewH = window.innerHeight;
+            canvas.width = viewW * dpr; canvas.height = viewH * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function circleRectCollision(cx, cy, radius, rect) {
+            const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+            const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+            const dx = cx - closestX, dy = cy - closestY;
+            return (dx * dx + dy * dy) < (radius * radius);
+        }
+
+        function canMoveTo(nx, ny, radius) {
+            for (let i = 0; i < OBSTACLES.length; i++) {
+                if (circleRectCollision(nx, ny, radius, OBSTACLES[i])) return false;
+            }
+            const rr = radius + 15, rr2 = rr * rr;
+            for (let i = 0; i < NPCS.length; i++) {
+                const npc = NPCS[i];
+                const dx = nx - npc.x, dy = ny - npc.y;
+                if (dx * dx + dy * dy < rr2) return false;
+            }
+            return true;
+        }
+
+        function updateGame(dt) {
+            updateSchedule(dt);
+            updateNpcSimulation(dt);
+            updateStealthAndVision(dt);
+
+            if (gameState.isDialogueOpen) {
+                if (gameState.activeNpc && Math.hypot(gameState.player.x - gameState.activeNpc.x, gameState.player.y - gameState.activeNpc.y) > 135) {
+                    closeDialogue();
+                }
+                gameState.nearbyTarget = null;
+                updateInteractionButtons(null);
+                return;
+            }
+
+            let moveX = 0, moveY = 0;
+            if (gameState.keys['KeyW'] || gameState.keys['ArrowUp']) moveY -= 1;
+            if (gameState.keys['KeyS'] || gameState.keys['ArrowDown']) moveY += 1;
+            if (gameState.keys['KeyA'] || gameState.keys['ArrowLeft']) moveX -= 1;
+            if (gameState.keys['KeyD'] || gameState.keys['ArrowRight']) moveX += 1;
+            if (gameState.joystick.active) { moveX = gameState.joystick.dx; moveY = gameState.joystick.dy; }
+
+            const len = Math.hypot(moveX, moveY);
+            if (len > 0.05) {
+                if (len > 1) { moveX /= len; moveY /= len; }
+                const p = gameState.player;
+                const mult = p.stealthMode ? 0.5 : (p.sprintMode ? 1.48 : 1.0);
+                const stepX = moveX * p.speed * mult * dt;
+                const stepY = moveY * p.speed * mult * dt;
+                if (canMoveTo(p.x + stepX, p.y, p.radius)) p.x += stepX;
+                if (canMoveTo(p.x, p.y + stepY, p.radius)) p.y += stepY;
+                p.walkCycle += dt * (p.sprintMode ? 15 : (p.stealthMode ? 7 : 11));
+                sfx.playStep(p.stealthMode ? 'stealth' : (p.sprintMode ? 'sprint' : 'normal'));
+            } else {
+                gameState.player.walkCycle = 0;
+            }
+
+            let bestTarget = null, bestDist2 = CFG.INTERACT_RADIUS * CFG.INTERACT_RADIUS;
+            for (const npc of NPCS) {
+                const dx = gameState.player.x - npc.x, dy = gameState.player.y - npc.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < bestDist2) { bestDist2 = d2; bestTarget = { type: 'npc', data: npc }; }
+            }
+            if (!bestTarget) {
+                for (const spot of INTERACTIVE_SPOTS) {
+                    const dx = gameState.player.x - spot.x, dy = gameState.player.y - spot.y;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < spot.radius * spot.radius) { bestTarget = { type: 'spot', data: spot }; break; }
+                }
+            }
+            gameState.nearbyTarget = bestTarget;
+            updateInteractionButtons(bestTarget);
+        }
+
+        function updateInteractionButtons(target) {
+            const deskPrompt = document.getElementById('desktopInteractPrompt');
+            const mobBtn = document.getElementById('btnMobileAction');
+            const mobIcon = document.getElementById('mobileActionIcon');
+            const mobLabel = document.getElementById('mobileActionLabel');
+            if (target) {
+                const icon = target.type === 'npc' ? target.data.avatar : target.data.icon;
+                const label = target.type === 'npc' ? target.data.name : target.data.label;
+                deskPrompt.classList.remove('hidden');
+                document.getElementById('desktopInteractIcon').textContent = icon;
+                document.getElementById('desktopInteractText').textContent = label;
+                mobBtn.className = 'btn-interact-pulse h-16 px-4 min-w-[4.8rem] rounded-3xl bg-amber-400 text-slate-950 border-2 border-amber-600 shadow-2xl flex flex-col items-center justify-center transition active:scale-95';
+                mobIcon.textContent = icon;
+                mobLabel.textContent = label.split(' ')[0];
+            } else {
+                deskPrompt.classList.add('hidden');
+                mobBtn.className = 'h-16 px-4 min-w-[4.8rem] rounded-3xl bg-slate-900/75 text-slate-400 border-2 border-white/20 shadow-xl flex flex-col items-center justify-center transition backdrop-blur-md';
+                mobIcon.textContent = '👀';
+                mobLabel.textContent = 'Осмотр';
+            }
+        }
+
+        function triggerPrimaryAction() {
+            if (gameState.isDialogueOpen || gameState.isMiniGameOpen) return;
+            if (!gameState.nearbyTarget) return;
+            if (gameState.nearbyTarget.type === 'npc') openDialogue(gameState.nearbyTarget.data);
+            else handleSpotInteraction(gameState.nearbyTarget.data);
+        }
+
+        function drawRoundedRect(c, x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.arcTo(x + w, y, x + w, y + h, r);
+            c.arcTo(x + w, y + h, x, y + h, r);
+            c.arcTo(x, y + h, x, y, r);
+            c.arcTo(x, y, x + w, y, r);
+            c.closePath();
+        }
+
+        function drawExtrudedBox(c, x, y, w, h, zHeight, topFill, frontFill, radius = 4, label = '', labelColor = '#ffffff') {
+            c.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            drawRoundedRect(c, x + 5, y + 7, w, h, radius); c.fill();
+            c.fillStyle = frontFill;
+            drawRoundedRect(c, x, y - zHeight, w, h + zHeight, radius); c.fill();
+            c.lineWidth = 2; c.strokeStyle = '#0f172a'; c.stroke();
+            c.fillStyle = topFill;
+            drawRoundedRect(c, x, y - zHeight, w, h, radius); c.fill(); c.stroke();
+            if (label) {
+                c.fillStyle = labelColor; c.font = '900 11px Nunito, sans-serif';
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText(label, x + w / 2, y - zHeight + h / 2);
+            }
+        }
+
+        const textWidthCache = new Map();
+        function measureCached(c, text, font) {
+            const key = font + '|' + text;
+            let w = textWidthCache.get(key);
+            if (w === undefined) {
+                c.font = font; w = c.measureText(text).width;
+                textWidthCache.set(key, w);
+                if (textWidthCache.size > 500) textWidthCache.clear();
+            }
+            return w;
+        }
+
+        const FONT_TITLE = '800 11px Nunito, sans-serif';
+        const FONT_SUB = '700 10px Nunito, sans-serif';
+
+        function drawCharacter25D(c, x, y, opts) {
+            const { bodyColor, hairColor, name, avatar, walkCycle = 0, isPlayer = false, isHighlighted = false, isStealth = false, activityText = '', speechBubble = '' } = opts;
+            const bounce = Math.abs(Math.sin(walkCycle)) * 4;
+            const squat = isStealth ? 5 : 0;
+
+            c.save();
+            c.translate(x, y);
+
+            if (isHighlighted) {
+                c.beginPath(); c.ellipse(0, 6, 30, 20, 0, 0, Math.PI * 2);
+                c.fillStyle = 'rgba(250, 204, 21, 0.34)'; c.fill();
+                c.lineWidth = 2.5; c.strokeStyle = '#facc15'; c.stroke();
+            }
+
+            c.beginPath(); c.ellipse(3, 14, 16, 9, 0, 0, Math.PI * 2);
+            c.fillStyle = 'rgba(15, 23, 42, 0.28)'; c.fill();
+
+            const foot = Math.sin(walkCycle) * 5;
+            c.fillStyle = '#0f172a';
+            c.beginPath();
+            c.ellipse(-6, 12 + foot, 5, 3.2, 0, 0, Math.PI * 2);
+            c.ellipse(6, 12 - foot, 5, 3.2, 0, 0, Math.PI * 2);
+            c.fill();
+
+            c.translate(0, -bounce + squat);
+            drawRoundedRect(c, -13, -14, 26, 25 - squat * 0.4, 9);
+            c.fillStyle = bodyColor; c.fill();
+            c.lineWidth = 2; c.strokeStyle = '#0f172a'; c.stroke();
+
+            if (isPlayer) {
+                drawRoundedRect(c, -10, -9, 20, 12, 4);
+                c.fillStyle = '#f59e0b'; c.fill(); c.stroke();
+            }
+
+            const headY = -22 + squat * 0.3;
+            c.beginPath(); c.arc(0, headY, 14, 0, Math.PI * 2);
+            c.fillStyle = '#fde68a'; c.fill(); c.stroke();
+
+            c.beginPath(); c.arc(0, headY - 3, 14, Math.PI * 1.05, -0.05);
+            c.fillStyle = hairColor; c.fill(); c.stroke();
+
+            c.fillStyle = '#0f172a';
+            c.beginPath(); c.arc(-4.5, headY + 1, 2, 0, Math.PI * 2); c.arc(4.5, headY + 1, 2, 0, Math.PI * 2); c.fill();
+
+            c.translate(0, bounce - squat);
+            const title = isPlayer ? (isStealth ? '🥷 Крадёшься' : 'Ты') : `${avatar} ${name}`;
+            const tw = measureCached(c, title, FONT_TITLE);
+            drawRoundedRect(c, -(tw + 14) / 2, -60, tw + 14, 20, 8);
+            c.fillStyle = isPlayer ? 'rgba(37, 99, 235, 0.92)' : (isHighlighted ? 'rgba(250, 204, 21, 0.96)' : 'rgba(15, 23, 42, 0.85)');
+            c.fill();
+            c.fillStyle = isHighlighted && !isPlayer ? '#0f172a' : '#ffffff';
+            c.font = FONT_TITLE; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(title, 0, -50);
+
+            if (!isPlayer && (speechBubble || activityText)) {
+                const subText = speechBubble || activityText;
+                const sw = measureCached(c, subText, FONT_SUB);
+                drawRoundedRect(c, -(sw + 12) / 2, -79, sw + 12, 16, 6);
+                c.fillStyle = speechBubble ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 23, 42, 0.65)';
+                c.fill();
+                c.fillStyle = speechBubble ? '#0f172a' : '#cbd5e1';
+                c.font = FONT_SUB;
+                c.fillText(subText, 0, -71);
+            }
+
+            c.restore();
+        }
+
+        function renderWorld() {
+            ctx.clearRect(0, 0, viewW, viewH);
+            const camX = Math.floor(viewW / 2 - gameState.player.x);
+            const camY = Math.floor(viewH / 2 - gameState.player.y + 15);
+
+            const cullLeft = -camX - 160, cullRight = -camX + viewW + 160;
+            const cullTop = -camY - 160, cullBottom = -camY + viewH + 160;
+
+            ctx.save();
+            ctx.translate(camX, camY);
+
+            ctx.drawImage(staticFloorCanvas, 0, 0);
+
+            INTERACTIVE_SPOTS.forEach(spot => {
+                if (spot.x < cullLeft || spot.x > cullRight || spot.y < cullTop || spot.y > cullBottom) return;
+                const isNear = gameState.nearbyTarget?.data?.id === spot.id;
+                ctx.save();
+                drawRoundedRect(ctx, spot.x - 36, spot.y - 16, 72, 32, 10);
+                ctx.fillStyle = isNear ? 'rgba(250, 204, 21, 0.35)' : 'rgba(59, 130, 246, 0.14)';
+                ctx.fill();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = isNear ? '#eab308' : '#3b82f6'; ctx.lineWidth = 1.8; ctx.stroke();
+                ctx.font = '800 10px Nunito, sans-serif'; ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center';
+                ctx.fillText(`${spot.icon} ${spot.label}`, spot.x, spot.y + 3);
+                ctx.restore();
+            });
+
+            NPCS.forEach(npc => {
+                if (!npc.hasVision) return;
+                const rays = CFG.VISION_RAYS;
+                const startA = npc.visionAngle - npc.visionFov / 2;
+                const stepA = npc.visionFov / rays;
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(npc.x, npc.y);
+                for (let i = 0; i <= rays; i++) {
+                    const a = startA + i * stepA;
+                    const dist = castVisionRay(npc.x, npc.y, a, npc.visionRange);
+                    ctx.lineTo(npc.x + Math.cos(a) * dist, npc.y + Math.sin(a) * dist);
+                }
+                ctx.closePath();
+                const grad = ctx.createRadialGradient(npc.x, npc.y, 10, npc.x, npc.y, npc.visionRange);
+                const alpha = gameState.suspicion > 0 ? 0.44 : 0.22;
+                grad.addColorStop(0, `rgba(244, 63, 94, ${alpha})`);
+                grad.addColorStop(1, 'rgba(244, 63, 94, 0.01)');
+                ctx.fillStyle = grad; ctx.fill();
+                ctx.restore();
+            });
+
+            const depthObjects = [];
+
+            OBSTACLES.forEach(obs => {
+                if (obs.x + obs.w < cullLeft || obs.x > cullRight || obs.y + obs.h < cullTop || obs.y - 60 > cullBottom) return;
+                depthObjects.push({
+                    sortY: obs.y + obs.h,
+                    draw: () => {
+                        if (obs.type === 'wall') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#64748b', '#334155', 2);
+                        else if (obs.type === 'wall_block') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#475569', '#1e293b', 8, `🚪 ${obs.label}`, '#e2e8f0');
+                        else if (obs.type === 'board') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#78350f', '#065f46', 3, obs.label);
+                        else if (obs.type === 'desk' || obs.type === 'desk_teacher') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, obs.type === 'desk_teacher' ? '#d97706' : '#f59e0b', '#92400e', 6);
+                        else if (obs.type === 'counter') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#fbbf24', '#b45309', 8, obs.label, '#451a03');
+                        else if (obs.type === 'round_table') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#fde68a', '#d97706', 42);
+                        else if (obs.type === 'lockers') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#60a5fa', '#2563eb', 5, 'ШКАФЧИКИ');
+                        else if (obs.type === 'vending') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#fb7185', '#e11d48', 8, obs.label);
+                        else if (obs.type === 'sofa') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#34d399', '#059669', 14);
+                        else if (obs.type === 'beanbag') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, obs.color, '#1e293b', 26);
+                        else if (obs.type === 'pullup_bar') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#94a3b8', '#475569', 4, obs.label);
+                        else if (obs.type === 'gym_mat') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#38bdf8', '#0284c7', 8, obs.label);
+                        else if (obs.type === 'trophy_case') drawExtrudedBox(ctx, obs.x, obs.y, obs.w, obs.h, obs.zHeight, '#fef08a', '#ca8a04', 6, obs.label);
+                    }
+                });
+            });
+
+            PLANTS.forEach(p => {
+                if (p.x < cullLeft || p.x > cullRight || p.y < cullTop || p.y > cullBottom) return;
+                depthObjects.push({
+                    sortY: p.y + 14,
+                    draw: () => {
+                        drawExtrudedBox(ctx, p.x - 12, p.y - 10, 24, 20, 14, '#b45309', '#78350f', 8);
+                        ctx.beginPath(); ctx.arc(p.x, p.y - 20, 15, 0, Math.PI * 2);
+                        ctx.fillStyle = '#16a34a'; ctx.fill();
+                        ctx.lineWidth = 2; ctx.strokeStyle = '#14532d'; ctx.stroke();
+                    }
+                });
+            });
+
+            NPCS.forEach(npc => {
+                if (npc.x < cullLeft || npc.x > cullRight || npc.y < cullTop || npc.y > cullBottom) return;
+                depthObjects.push({
+                    sortY: npc.y + 12,
+                    draw: () => drawCharacter25D(ctx, npc.x, npc.y, {
+                        bodyColor: npc.bodyColor, hairColor: npc.hairColor, name: npc.name, avatar: npc.avatar,
+                        isHighlighted: gameState.nearbyTarget?.data?.id === npc.id,
+                        activityText: npc.activityText, speechBubble: npc.speechBubble
+                    })
+                });
+            });
+
+            depthObjects.push({
+                sortY: gameState.player.y + 12,
+                draw: () => drawCharacter25D(ctx, gameState.player.x, gameState.player.y, {
+                    bodyColor: '#2563eb', hairColor: '#1e293b', name: 'Ты',
+                    walkCycle: gameState.player.walkCycle, isPlayer: true, isStealth: gameState.player.stealthMode
+                })
+            });
+
+            depthObjects.sort((a, b) => a.sortY - b.sortY);
+            depthObjects.forEach(obj => obj.draw());
+
+            gameState.paperPlanes.forEach(pl => {
+                ctx.save();
+                ctx.translate(pl.x, pl.y);
+                ctx.rotate(Math.atan2(pl.vy, pl.vx));
+                ctx.globalAlpha = Math.min(1, pl.life);
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(8, 0); ctx.lineTo(-6, -5); ctx.lineTo(-3, 0); ctx.lineTo(-6, 5);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.globalAlpha = 1;
+                ctx.restore();
+            });
+
+            ctx.restore();
+
+            const vg = ctx.createRadialGradient(viewW / 2, viewH / 2, viewH * 0.35, viewW / 2, viewH / 2, viewH * 0.8);
+            vg.addColorStop(0, 'rgba(0,0,0,0)');
+            vg.addColorStop(1, 'rgba(0,0,0,0.22)');
+            ctx.fillStyle = vg;
+            ctx.fillRect(0, 0, viewW, viewH);
+        }
+
+        /* ================= GAME LOOP ================= */
+        const FIXED_STEP = 1 / 60;
+        const MAX_STEPS = 5;
+        let accumulator = 0;
+        let lastTime = 0;
+        let loopRunning = false;
+
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            let frame = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+            if (frame > 0.25) frame = 0.25;
+            accumulator += frame;
+            let steps = 0;
+            while (accumulator >= FIXED_STEP && steps++ < MAX_STEPS) {
+                updateGame(FIXED_STEP);
+                accumulator -= FIXED_STEP;
+            }
+            renderWorld();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startLoop() {
+            if (loopRunning) return;
+            loopRunning = true;
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* ================= JOYSTICK ================= */
+        const joystickArea = document.getElementById('mobileJoystickArea');
+        const joystickBase = document.getElementById('mobileJoystickBase');
+        const joystickKnob = document.getElementById('mobileJoystickKnob');
+        let joystickTouchId = null;
+        let joystickOrigin = { x: 0, y: 0 };
+
+        function resetJoystickBasePosition() {
+            joystickBase.style.position = '';
+            joystickBase.style.left = '';
+            joystickBase.style.top = '';
+            joystickBase.style.bottom = '';
+            joystickBase.style.opacity = '';
+        }
+
+        function resetJoystick() {
+            gameState.joystick.active = false;
+            gameState.joystick.dx = 0;
+            gameState.joystick.dy = 0;
+            joystickKnob.style.transform = 'translate(0,0)';
+            joystickTouchId = null;
+            resetJoystickBasePosition();
+        }
+
+        joystickArea.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            joystickTouchId = t.identifier;
+            joystickOrigin.x = t.clientX; joystickOrigin.y = t.clientY;
+            joystickBase.style.position = 'fixed';
+            joystickBase.style.left = `${t.clientX - 48}px`;
+            joystickBase.style.top = `${t.clientY - 48}px`;
+            joystickBase.style.bottom = 'auto';
+            joystickBase.style.opacity = '1';
+            gameState.joystick.active = true;
+        }, { passive: false });
+
+        joystickArea.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (const t of e.changedTouches) {
+                if (t.identifier !== joystickTouchId) continue;
+                const dx = t.clientX - joystickOrigin.x;
+                const dy = t.clientY - joystickOrigin.y;
+                const dist = Math.min(48, Math.hypot(dx, dy));
+                const angle = Math.atan2(dy, dx);
+                joystickKnob.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+                if (dist > 8) {
+                    gameState.joystick.dx = Math.cos(angle) * Math.min(1, dist / 40);
+                    gameState.joystick.dy = Math.sin(angle) * Math.min(1, dist / 40);
+                } else {
+                    gameState.joystick.dx = 0; gameState.joystick.dy = 0;
+                }
+            }
+        }, { passive: false });
+
+        function endJoystick(e) {
+            for (const t of e.changedTouches) {
+                if (t.identifier !== joystickTouchId) continue;
+                resetJoystick();
+            }
+        }
+        joystickArea.addEventListener('touchend', endJoystick);
+        joystickArea.addEventListener('touchcancel', endJoystick);
+
+        /* ================= KEYBOARD ================= */
+        window.addEventListener('keydown', (e) => {
+            gameState.keys[e.code] = true;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
+
+            if (e.code === 'KeyE' && !gameState.isDialogueOpen && !gameState.isMiniGameOpen) triggerPrimaryAction();
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') toggleStealth();
+            if (e.code === 'Escape') closeDialogue();
+            if (e.code === 'Tab') openDiary();
+        });
+        window.addEventListener('keyup', (e) => { gameState.keys[e.code] = false; });
+
+        /* ================= BUTTONS ================= */
+        function toggleStealth() {
+            gameState.player.stealthMode = !gameState.player.stealthMode;
+            gameState.player.sprintMode = false;
+            document.getElementById('stealthIcon').textContent = gameState.player.stealthMode ? '🥷' : '👟';
+            document.getElementById('stealthLabel').textContent = gameState.player.stealthMode ? 'Крадёшься' : 'Обычный шаг';
+        }
+
+        document.getElementById('btnToggleStealth').addEventListener('click', toggleStealth);
+
+        document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+            sfx.enabled = !sfx.enabled;
+            e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
+        });
+
+        document.getElementById('btnMobileSprint').addEventListener('click', () => {
+            gameState.player.sprintMode = !gameState.player.sprintMode;
+            if (gameState.player.sprintMode) gameState.player.stealthMode = false;
+        });
+
+        document.getElementById('btnMobileAction').addEventListener('click', triggerPrimaryAction);
+        document.getElementById('btnDesktopInteract').addEventListener('click', triggerPrimaryAction);
+
+        document.getElementById('btnOpenDiary').addEventListener('click', openDiary);
+        document.getElementById('btnCloseDiary').addEventListener('click', () => {
+            document.getElementById('diaryModal').classList.add('hidden');
+        });
+
+        document.getElementById('btnCloseDialogue').addEventListener('click', closeDialogue);
+        document.getElementById('btnCloseMiniGame').addEventListener('click', closeMiniGame);
+
+        document.getElementById('btnToggleHelp').addEventListener('click', () => {
+            document.getElementById('helpModal').classList.remove('hidden');
+        });
+
+        document.getElementById('chatForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            sendPlayerMessage(input.value);
+        });
+
+        // Делегирование кликов внутри миниигр
+        document.getElementById('
