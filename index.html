@@ -279,6 +279,21 @@
     }
     const sfx = new SoundEffects();
 
+    const CFG = {
+        PLAYER_RADIUS: 14,
+        PLAYER_SPEED: 190,
+        INTERACT_RADIUS: 78,
+        MAX_INVENTORY: 6,
+        COST_PIE: 15,
+        COST_VENDING: 25,
+        REP_MIN: 0,
+        REP_MAX: 100,
+        VISION_SPOT_STEALTH: 28,
+        VISION_SPOT_RUN: 68,
+        SUSPICION_DECAY: 24,
+        CAUGHT_COOLDOWN: 4
+    };
+
     /**
      * ============================================================================
      * 2. КАРТА ШКОЛЫ + СТАДИОН, КЭШИРОВАНИЕ СТАТИЧНОГО МИРА
@@ -1384,7 +1399,6 @@
     bindEvents();
     updateHud();
     requestAnimationFrame(gameLoop);
-    })();
     </script>
 </body>
 </html>
