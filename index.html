@@ -77,7 +77,7 @@
     <!-- Игровой 2.5D Canvas -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Верхняя панель HUD (как раньше) -->
+    <!-- Верхняя панель HUD -->
     <div class="fixed top-0 left-0 right-0 p-2 sm:p-3 pointer-events-none flex justify-between items-start gap-1.5 z-10">
         <!-- Левый блок: Статы игрока и Рюкзак -->
         <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[58%] sm:max-w-none">
@@ -260,12 +260,11 @@
             <div id="diaryQuestsList" class="space-y-2 mb-4"></div>
 
             <div class="bg-indigo-950/40 border border-indigo-400/20 rounded-2xl p-3 text-xs text-slate-300 space-y-1">
-                <div class="font-black text-indigo-300 mb-1">🔔 Расписание на сегодня (Средний класс):</div>
-                <div>1. <b>Перемена 1</b> — знакомство, буфет, шкафчики</div>
-                <div>2. <b>Урок 1: Математика</b> — ведёт Марья Ивановна (разные учителя по предметам)</div>
-                <div>3. <b>Большая перемена</b> — тусовка, самолётики Макса, патруль Директора</div>
-                <div>4. <b>Урок 2: Физкультура</b> — ведёт Виктор Петрович в Спортзале</div>
-                <div>5. <b>Разговоры о важном</b> — ведёт классный руководитель Елена Сергеевна (уроки она ведёт у начальных классов)</div>
+                <div class="font-black text-indigo-300 mb-1">🔔 Кабинеты и расписание (Средний класс):</div>
+                <div>• <b>Кабинет №24</b> — Математика (ведёт Марья Ивановна)</div>
+                <div>• <b>Кабинет №12</b> — Литература и История (ведёт Андрей Павлович)</div>
+                <div>• <b>Кабинет №1 (Начальные классы)</b> — уроки ведёт Елена Сергеевна, а у нашего класса она ведёт только <b>Разговоры о важном</b></div>
+                <div>• <b>Спортзал</b> — Физкультура (ведёт Виктор Петрович)</div>
             </div>
         </div>
     </div>
@@ -289,12 +288,12 @@
             </div>
             <h1 class="text-xl sm:text-2xl font-black text-white mb-1">Школьные Будни AI <span class="text-amber-400">2.5D</span></h1>
             <p class="text-slate-300 font-semibold text-xs sm:text-sm mb-4">
-                Средний класс: разные учителя по предметам, классный руководитель Елена Сергеевна ведёт уроки в начальных классах, а у нас — «Разговоры о важном».
+                Средний класс: отдельные кабинеты для предметов, кабинет начальных классов, где Елена Сергеевна ведёт уроки, а у нас — «Разговоры о важном».
             </p>
             <div class="bg-slate-950/70 rounded-2xl p-3.5 text-left space-y-2 mb-5 border border-white/10 text-xs text-slate-200">
                 <div>🕹️ <b>Управление:</b> На ПК — <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">WASD</kbd>, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">E</kbd> (действие), <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Shift</kbd> (стелс). На телефоне — левый джойстик и правые кнопки!</div>
-                <div>🎉 <b>Живые перемены:</b> Ученики и учителя заняты своими делами, болтают друг с другом, пинают автомат с газировкой и пускают бумажные самолётики.</div>
-                <div>👁️ <b>Учитель и Директор видят!</b> На математике сиди за партой, на физ-ре беги в спортзал, а на перемене не бегай перед Директором!</div>
+                <div>🏫 <b>Разные кабинеты:</b> Кабинет Математики №24, Кабинет Литературы №12, Кабинет Начальных Классов №1, Буфет, Зона Отдыха и Спортзал.</div>
+                <div>👁️ <b>Учитель и Директор видят!</b> На уроке держись кабинета и не бегай перед Директором в коридоре!</div>
             </div>
             <button type="button" id="btnStartGame" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base py-3 rounded-2xl shadow-lg border-b-4 border-orange-700 transition active:translate-y-0.5 cursor-pointer">
                 Начать школьный день 🚀
@@ -447,70 +446,102 @@
         }
         const sfx = new SoundEffects();
 
-        const WORLD_W = 1800;
-        const WORLD_H = 1200;
+        const WORLD_W = 2000;
+        const WORLD_H = 1240;
         const WALL_HEIGHT = 44;
 
         const ROOMS = [
-            { id: 'classroom', name: 'Кабинет Математики №24', x: 60, y: 60, w: 620, h: 460, texKey: 'wood', icon: '📐' },
-            { id: 'canteen', name: 'Школьный Буфет', x: 1120, y: 60, w: 620, h: 460, texKey: 'canteenTile', icon: '🥟' },
-            { id: 'corridor', name: 'Главный Коридор', x: 60, y: 520, w: 1680, h: 300, texKey: 'corridor', icon: '🏫' },
-            { id: 'lounge', name: 'Зона Отдыха', x: 60, y: 820, w: 860, h: 320, texKey: 'lounge', icon: '🛋️' },
-            { id: 'gym', name: 'Спортзал', x: 920, y: 820, w: 820, h: 320, texKey: 'gym', icon: '🏀' }
+            { id: 'classroom', name: 'Кабинет Математики №24', x: 60, y: 60, w: 540, h: 460, texKey: 'wood', icon: '📐' },
+            { id: 'lit_room', name: 'Кабинет Литературы №12', x: 600, y: 60, w: 540, h: 460, texKey: 'wood', icon: '📖' },
+            { id: 'elem_room', name: 'Кабинет Начальных Классов №1', x: 1140, y: 60, w: 360, h: 460, texKey: 'lounge', icon: '🧸' },
+            { id: 'canteen', name: 'Школьный Буфет', x: 1500, y: 60, w: 440, h: 460, texKey: 'canteenTile', icon: '🥟' },
+            { id: 'corridor', name: 'Главный Коридор', x: 60, y: 520, w: 1880, h: 300, texKey: 'corridor', icon: '🏫' },
+            { id: 'lounge', name: 'Зона Отдыха', x: 60, y: 820, w: 940, h: 360, texKey: 'lounge', icon: '🛋️' },
+            { id: 'gym', name: 'Спортзал', x: 1000, y: 820, w: 940, h: 360, texKey: 'gym', icon: '🏀' }
         ];
 
         const OBSTACLES = [
-            { x: 40, y: 40, w: 1720, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
-            { x: 40, y: 1140, w: 1720, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
-            { x: 40, y: 40, w: 20, h: 1120, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
-            { x: 1740, y: 40, w: 20, h: 1120, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            // Внешние стены
+            { x: 40, y: 40, w: 1920, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 40, y: 1180, w: 1920, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 40, y: 40, w: 20, h: 1160, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 1940, y: 40, w: 20, h: 1160, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
 
-            { x: 680, y: 60, w: 440, h: 460, type: 'wall_block', zHeight: WALL_HEIGHT, label: 'Кабинет Директора', blocksVision: true },
+            // Перегородки между кабинетами (с дверными проходами в коридор на y=510)
+            { x: 590, y: 60, w: 20, h: 460, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 1130, y: 60, w: 20, h: 460, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 1490, y: 60, w: 20, h: 460, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
 
-            { x: 60, y: 510, w: 420, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
-            { x: 620, y: 510, w: 60, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
-            { x: 1120, y: 510, w: 80, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
-            { x: 1360, y: 510, w: 380, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            // Стены кабинетов со стороны коридора (проходы оставлены для входа)
+            { x: 60, y: 510, w: 380, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 520, y: 510, w: 80, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
 
-            { x: 160, y: 60, w: 260, h: 14, type: 'board', zHeight: 36, label: '∫ x² dx = x³/3 + C', blocksVision: false },
+            { x: 600, y: 510, w: 360, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 1040, y: 510, w: 90, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+
+            { x: 1140, y: 510, w: 190, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 1410, y: 510, w: 80, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+
+            { x: 1500, y: 510, w: 220, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+            { x: 1800, y: 510, w: 140, h: 20, type: 'wall', zHeight: WALL_HEIGHT, blocksVision: true },
+
+            // Кабинет Математики №24
+            { x: 160, y: 60, w: 240, h: 14, type: 'board', zHeight: 36, label: '∫ x² dx = x³/3 + C', blocksVision: false },
             { x: 140, y: 125, w: 130, h: 52, type: 'desk_teacher', zHeight: 22, blocksVision: false },
             { x: 140, y: 240, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
             { x: 310, y: 240, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
-            { x: 480, y: 240, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
             { x: 140, y: 350, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
             { x: 310, y: 350, w: 110, h: 48, type: 'desk', zHeight: 18, isPlayerDesk: true, blocksVision: false },
-            { x: 480, y: 350, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
 
-            { x: 1420, y: 130, w: 260, h: 62, type: 'counter', zHeight: 24, label: 'БУФЕТ • ГОРЯЧЕЕ', blocksVision: false },
-            { x: 1200, y: 280, w: 90, h: 90, type: 'round_table', zHeight: 18, blocksVision: false },
-            { x: 1420, y: 320, w: 90, h: 90, type: 'round_table', zHeight: 18, blocksVision: false },
-            { x: 1600, y: 280, w: 90, h: 90, type: 'round_table', zHeight: 18, blocksVision: false },
+            // Кабинет Литературы №12
+            { x: 740, y: 60, w: 240, h: 14, type: 'board', zHeight: 36, label: 'ЛИТЕРАТУРА • ИСТОРИЯ', blocksVision: false },
+            { x: 700, y: 135, w: 120, h: 48, type: 'desk_teacher', zHeight: 22, blocksVision: false },
+            { x: 680, y: 255, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
+            { x: 860, y: 255, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
+            { x: 680, y: 365, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
+            { x: 860, y: 365, w: 110, h: 48, type: 'desk', zHeight: 18, blocksVision: false },
 
-            { x: 720, y: 525, w: 360, h: 36, type: 'lockers', zHeight: 38, blocksVision: true },
+            // Кабинет Начальных Классов №1
+            { x: 1220, y: 60, w: 190, h: 14, type: 'board', zHeight: 34, label: '1–4 КЛАСС • АЗБУКА', blocksVision: false },
+            { x: 1190, y: 250, w: 96, h: 44, type: 'desk', zHeight: 16, blocksVision: false },
+            { x: 1330, y: 250, w: 96, h: 44, type: 'desk', zHeight: 16, blocksVision: false },
+            { x: 1190, y: 355, w: 96, h: 44, type: 'desk', zHeight: 16, blocksVision: false },
+            { x: 1330, y: 355, w: 96, h: 44, type: 'desk', zHeight: 16, blocksVision: false },
 
+            // Буфет
+            { x: 1600, y: 130, w: 240, h: 62, type: 'counter', zHeight: 24, label: 'БУФЕТ • ГОРЯЧЕЕ', blocksVision: false },
+            { x: 1560, y: 310, w: 90, h: 90, type: 'round_table', zHeight: 18, blocksVision: false },
+            { x: 1760, y: 310, w: 90, h: 90, type: 'round_table', zHeight: 18, blocksVision: false },
+
+            // Коридор: шкафчики
+            { x: 760, y: 525, w: 360, h: 36, type: 'lockers', zHeight: 38, blocksVision: true },
+
+            // Зона отдыха
             { x: 120, y: 860, w: 72, h: 55, type: 'vending', zHeight: 40, label: '🥤 SODA', blocksVision: true },
             { x: 250, y: 960, w: 160, h: 58, type: 'sofa', zHeight: 16, blocksVision: false },
             { x: 470, y: 920, w: 54, h: 54, type: 'beanbag', zHeight: 12, color: '#f43f5e', blocksVision: false },
             { x: 560, y: 980, w: 54, h: 54, type: 'beanbag', zHeight: 12, color: '#8b5cf6', blocksVision: false },
             { x: 660, y: 910, w: 54, h: 54, type: 'beanbag', zHeight: 12, color: '#f59e0b', blocksVision: false },
 
-            { x: 1050, y: 850, w: 150, h: 36, type: 'pullup_bar', zHeight: 44, label: 'ТУРНИК', blocksVision: false },
-            { x: 1320, y: 940, w: 180, h: 90, type: 'gym_mat', zHeight: 10, label: 'МАТЫ', blocksVision: false },
-            { x: 1580, y: 860, w: 120, h: 45, type: 'trophy_case', zHeight: 36, label: '🏆 КУБКИ', blocksVision: true }
+            // Спортзал
+            { x: 1120, y: 850, w: 150, h: 36, type: 'pullup_bar', zHeight: 44, label: 'ТУРНИК', blocksVision: false },
+            { x: 1380, y: 950, w: 180, h: 90, type: 'gym_mat', zHeight: 10, label: 'МАТЫ', blocksVision: false },
+            { x: 1660, y: 860, w: 120, h: 45, type: 'trophy_case', zHeight: 36, label: '🏆 КУБКИ', blocksVision: true }
         ];
 
         const PLANTS = [
-            { x: 90, y: 90 }, { x: 645, y: 90 },
-            { x: 1155, y: 90 }, { x: 1705, y: 90 },
-            { x: 95, y: 1090 }, { x: 1705, y: 1090 }
+            { x: 90, y: 90 }, { x: 565, y: 90 },
+            { x: 630, y: 90 }, { x: 1105, y: 90 },
+            { x: 1530, y: 90 }, { x: 1905, y: 90 },
+            { x: 95, y: 1135 }, { x: 1905, y: 1135 }
         ];
 
         const INTERACTIVE_SPOTS = [
             { id: 'my_desk', x: 365, y: 422, radius: 52, icon: '🪑', label: 'Своя парта' },
-            { id: 'chalkboard', x: 290, y: 95, radius: 68, icon: '📐', label: 'Решить у доски' },
+            { id: 'chalkboard', x: 280, y: 95, radius: 68, icon: '📐', label: 'Решить у доски' },
             { id: 'vending_machine', x: 156, y: 935, radius: 62, icon: '🥤', label: 'Автомат (25₽)' },
-            { id: 'lockers_spot', x: 900, y: 585, radius: 75, icon: '🔐', label: 'Шкафчики' },
-            { id: 'pullup_spot', x: 1125, y: 905, radius: 68, icon: '💪', label: 'Турник' }
+            { id: 'lockers_spot', x: 940, y: 585, radius: 75, icon: '🔐', label: 'Шкафчики' },
+            { id: 'pullup_spot', x: 1195, y: 905, radius: 68, icon: '💪', label: 'Турник' }
         ];
 
         const staticFloorCanvas = document.createElement('canvas');
@@ -576,8 +607,8 @@
                 grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
                 sCtx.fillStyle = grad;
                 sCtx.fillRect(room.x, room.y, room.w, 26);
-                sCtx.font = '900 20px Nunito,sans-serif';
-                sCtx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+                sCtx.font = '900 18px Nunito,sans-serif';
+                sCtx.fillStyle = 'rgba(15, 23, 42, 0.18)';
                 sCtx.textAlign = 'center';
                 sCtx.fillText(`${room.icon} ${room.name.toUpperCase()}`, room.x + room.w / 2, room.y + room.h / 2);
             });
@@ -593,29 +624,31 @@
         };
 
         const SCHEDULE_PHASES = [
-            { id: 'break1', name: '🔔 Перемена 1', duration: 38, isLesson: false, lessonType: 'none', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30', announce: 'Перемена! Макс у автомата, Директор вышел в коридор.' },
-            { id: 'lesson_math', name: '📐 Урок 1: Математика', duration: 50, isLesson: true, lessonType: 'math', badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/40', announce: 'Звонок на Математику! Садись за свою парту!' },
+            { id: 'break1', name: '🔔 Перемена 1', duration: 38, isLesson: false, lessonType: 'none', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30', announce: 'Перемена! Можно заглянуть в разные кабинеты, буфет или зону отдыха.' },
+            { id: 'lesson_math', name: '📐 Урок 1: Математика (Каб. №24)', duration: 50, isLesson: true, lessonType: 'math', badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/40', announce: 'Звонок на Математику в Кабинет №24! Садись за свою парту!' },
+            { id: 'lesson_lit', name: '📖 Урок 2: Литература (Каб. №12)', duration: 45, isLesson: true, lessonType: 'lit', badgeClass: 'bg-amber-500/25 text-amber-300 border-amber-400/40', announce: 'Звонок на Литературу в Кабинет №12! Другой предмет — другой учитель.' },
             { id: 'break2', name: '🍔 Большая Перемена', duration: 42, isLesson: false, lessonType: 'none', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30', announce: 'Большая перемена! Осторожно, Директор патрулирует!' },
-            { id: 'lesson_pe', name: '🏀 Урок 2: Физ-ра', duration: 48, isLesson: true, lessonType: 'pe', badgeClass: 'bg-sky-500/25 text-sky-300 border-sky-400/40', announce: 'Звонок на Физкультуру! Беги в Спортзал!' },
-            { id: 'lesson_important', name: '🗣️ Разговоры о важном', duration: 40, isLesson: true, lessonType: 'important', badgeClass: 'bg-indigo-500/25 text-indigo-300 border-indigo-400/40', announce: 'Разговоры о важном! Ведёт классный руководитель Елена Сергеевна.' }
+            { id: 'lesson_pe', name: '🏀 Урок 3: Физ-ра (Спортзал)', duration: 48, isLesson: true, lessonType: 'pe', badgeClass: 'bg-sky-500/25 text-sky-300 border-sky-400/40', announce: 'Звонок на Физкультуру! Беги в Спортзал!' },
+            { id: 'lesson_important', name: '🗣️ Разговоры о важном', duration: 40, isLesson: true, lessonType: 'important', badgeClass: 'bg-indigo-500/25 text-indigo-300 border-indigo-400/40', announce: 'Разговоры о важном с Еленой Сергеевной (уроки она ведёт у начальных классов).' }
         ];
 
         const QUESTS = [
             { id: 'q_cheat', title: 'Достать шпаргалку у Димона', reward: '+10⭐ и +25₽', done: false },
-            { id: 'q_board', title: 'Решить пример у доски в классе', reward: '+1 по Математике', done: false },
+            { id: 'q_board', title: 'Решить пример у доски в Кабинете №24', reward: '+1 по Математике', done: false },
             { id: 'q_pie', title: 'Купить перекус у Тёти Зины', reward: '+15⭐ репутации', done: false },
             { id: 'q_pullup', title: 'Подтянуться на турнике в спортзале', reward: '+1 по Физ-ре', done: false }
         ];
 
         const NPCS = [
-            { id: 'teacher', name: 'Марья Ивановна', role: 'Учительница математики', avatar: '👩‍🏫', voicePitch: 620, headerGradient: 'from-rose-600/90 to-red-700/90', bodyColor: '#be123c', hairColor: '#94a3b8', x: 210, y: 205, homeX: 210, homeY: 205, moveRadius: 28, speed: 32, targetX: 210, targetY: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 330, visionFov: 0.72, aiTimer: 0, activityText: 'Проверяет тетради', speechBubble: '', speechTimer: 0, personality: 'Строгая, но справедливая учительница математики.', quickReplies: ['Здравствуйте, Марья Ивановна!', 'Можно выйти к доске?', 'Какое домашнее задание?'], fallbackReplies: ['Садись за парту и повтори интегралы!', 'Дисциплина — залог пятёрки!'], history: [] },
-            { id: 'class_lead', name: 'Елена Сергеевна', role: 'Классный руководитель (Разговоры о важном)', avatar: '📚', voicePitch: 590, headerGradient: 'from-indigo-600/90 to-purple-700/90', bodyColor: '#4f46e5', hairColor: '#78350f', x: 540, y: 610, homeX: 540, homeY: 610, moveRadius: 42, speed: 36, targetX: 540, targetY: 610, hasVision: false, visionAngle: Math.PI / 2, visionRange: 240, visionFov: 0.6, aiTimer: 1.2, activityText: 'После уроков в началке', speechBubble: '', speechTimer: 0, personality: 'Бывший учитель начальных классов. В начальных классах ведёт уроки, а у нашего среднего класса ведёт только Разговоры о важном.', quickReplies: ['Здравствуйте, Елена Сергеевна!', 'Когда Разговоры о важном?', 'Как дела в начальных классах?'], fallbackReplies: ['В начальных классах сейчас уроки, а у нашего класса — только Разговоры о важном!', 'Жду всех на Разговорах о важном — обсудим важные темы!'], history: [] },
-            { id: 'director', name: 'Борис Сергеевич', role: 'Директор школы', avatar: '👔', voicePitch: 320, headerGradient: 'from-slate-700/95 to-slate-900/95', bodyColor: '#1e293b', hairColor: '#cbd5e1', x: 860, y: 670, homeX: 860, homeY: 670, moveRadius: 90, speed: 44, targetX: 860, targetY: 670, hasVision: true, visionAngle: 0, visionRange: 320, visionFov: 0.65, aiTimer: 0, activityText: 'Следит за порядком', speechBubble: '', speechTimer: 0, personality: 'Солидный директор. Не терпит беготни!', quickReplies: ['Добрый день, Борис Сергеевич!', 'Я иду шагом, не бегаю!', 'Школа выглядит отлично!'], fallbackReplies: ['В коридоре не бегать! Школа — храм знаний.', 'Рад видеть примерного ученика.'], history: [] },
-            { id: 'nerd', name: 'Димон', role: 'Отличник и мастер шпор', avatar: '🤓', voicePitch: 560, headerGradient: 'from-blue-600/90 to-cyan-600/90', bodyColor: '#0284c7', hairColor: '#451a03', x: 425, y: 315, homeX: 425, homeY: 315, moveRadius: 22, speed: 30, targetX: 425, targetY: 315, hasVision: false, aiTimer: 1.5, activityText: 'Зубрит конспект', speechBubble: '', speechTimer: 0, personality: 'Умный очкарик-отличник. Может дать шпаргалку.', quickReplies: ['Димон, дай шпаргалку!', 'Что будет на контрольной?', 'Держи пятюню!'], fallbackReplies: ['Тсс, держи шпаргалку, только не спались!', 'Я уже все задачи со звёздочкой прорешал.'], history: [] },
-            { id: 'bully', name: 'Макс', role: 'Главный приколист', avatar: '😎', voicePitch: 410, headerGradient: 'from-purple-600/90 to-indigo-700/90', bodyColor: '#7e22ce', hairColor: '#1e293b', x: 225, y: 900, homeX: 225, homeY: 900, moveRadius: 45, speed: 40, targetX: 225, targetY: 900, hasVision: false, aiTimer: 0.7, activityText: 'Трясёт автомат 🥤', speechBubble: '', speechTimer: 0, personality: 'Весёлый хулиган. Трясёт автомат и пускает самолётики.', quickReplies: ['Здарова, Макс!', 'Запусти самолётик!', 'Угости жвачкой!'], fallbackReplies: ['Йоу, чел! Автомат почти сдался!', 'Главное — не попадайся директору!'], history: [] },
-            { id: 'gossip', name: 'Алина', role: 'Модница и блогерша', avatar: '💅', voicePitch: 680, headerGradient: 'from-pink-500/90 to-rose-500/90', bodyColor: '#ec4899', hairColor: '#facc15', x: 780, y: 630, homeX: 780, homeY: 630, moveRadius: 55, speed: 38, targetX: 780, targetY: 630, hasVision: false, aiTimer: 2.1, activityText: 'Делает селфи 📸', speechBubble: '', speechTimer: 0, personality: 'Королева сплетен. Снимает кружочки у шкафчиков.', quickReplies: ['Топовый прикид!', 'Какие сплетни?', 'Снимем тикток?'], fallbackReplies: ['Омайгад, Макс опять сломал автомат?!', 'У тебя стопроцентный вайб!'], history: [] },
-            { id: 'cook', name: 'Тётя Зина', role: 'Хозяйка буфета', avatar: '👩‍🍳', voicePitch: 490, headerGradient: 'from-amber-500/90 to-orange-600/90', bodyColor: '#d97706', hairColor: '#f8fafc', x: 1550, y: 230, homeX: 1550, homeY: 230, moveRadius: 25, speed: 28, targetX: 1550, targetY: 230, hasVision: false, aiTimer: 0, activityText: 'Печёт пирожки 🥟', speechBubble: '', speechTimer: 0, personality: 'Добрая буфетчица. Называет игрока «касатик».', quickReplies: ['Что вкусного?', 'Можно пирожок?', 'Вы лучшая!'], fallbackReplies: ['Кушай хорошо, касатик, пятёрки сами придут!', 'Свежие пирожки с повидлом, налетай!'], history: [] },
-            { id: 'pe_teacher', name: 'Виктор Петрович', role: 'Физрук со свистком', avatar: '🏃‍♂️', voicePitch: 380, headerGradient: 'from-emerald-600/90 to-teal-700/90', bodyColor: '#059669', hairColor: '#334155', x: 1240, y: 920, homeX: 1240, homeY: 920, moveRadius: 50, speed: 42, targetX: 1240, targetY: 920, hasVision: true, visionAngle: Math.PI, visionRange: 310, visionFov: 0.65, aiTimer: 0, activityText: 'Делает приседания', speechBubble: '', speechTimer: 0, personality: 'Бодрый физрук. Принимает нормативы на турнике.', quickReplies: ['Физкульт-привет!', 'Готов сдать норматив!', 'Как накачать бицепс?'], fallbackReplies: ['Фьють! Раз-два, выше подбородок, чемпион!', 'В здоровом теле — здоровый дух!'], history: [] }
+            { id: 'teacher', name: 'Марья Ивановна', role: 'Учитель математики (Каб. №24)', avatar: '👩‍🏫', voicePitch: 620, headerGradient: 'from-rose-600/90 to-red-700/90', bodyColor: '#be123c', hairColor: '#94a3b8', x: 210, y: 205, homeX: 210, homeY: 205, moveRadius: 24, speed: 30, targetX: 210, targetY: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 320, visionFov: 0.72, aiTimer: 0, activityText: 'Каб. №24 • Математика', speechBubble: '', speechTimer: 0, personality: 'Строгая учительница математики в кабинете №24.', quickReplies: ['Здравствуйте, Марья Ивановна!', 'Можно выйти к доске?', 'Какое домашнее задание?'], fallbackReplies: ['Садись за парту в №24 и повтори примеры!', 'Дисциплина — залог пятёрки!'], history: [] },
+            { id: 'lit_teacher', name: 'Андрей Павлович', role: 'Учитель литературы (Каб. №12)', avatar: '👨‍🏫', voicePitch: 440, headerGradient: 'from-amber-600/90 to-orange-700/90', bodyColor: '#b45309', hairColor: '#475569', x: 760, y: 205, homeX: 760, homeY: 205, moveRadius: 26, speed: 30, targetX: 760, targetY: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 290, visionFov: 0.68, aiTimer: 0.5, activityText: 'Каб. №12 • Литература', speechBubble: '', speechTimer: 0, personality: 'Учитель литературы и истории в кабинете №12.', quickReplies: ['Здравствуйте, Андрей Павлович!', 'Какой текст читаем?', 'О чём урок сегодня?'], fallbackReplies: ['В кабинете №12 у нас литература и история!', 'Прочитай главу и подумай над смыслом.'], history: [] },
+            { id: 'class_lead', name: 'Елена Сергеевна', role: 'Классный руководитель (Разговоры о важном)', avatar: '📚', voicePitch: 590, headerGradient: 'from-indigo-600/90 to-purple-700/90', bodyColor: '#4f46e5', hairColor: '#78350f', x: 1310, y: 175, homeX: 1310, homeY: 175, moveRadius: 28, speed: 32, targetX: 1310, targetY: 175, hasVision: false, visionAngle: Math.PI / 2, visionRange: 240, visionFov: 0.6, aiTimer: 1.2, activityText: 'Каб. №1 • Началка / Важное', speechBubble: '', speechTimer: 0, personality: 'Классный руководитель среднего класса. В начальных классах ведёт уроки, а у класса игрока ведёт только Разговоры о важном.', quickReplies: ['Здравствуйте, Елена Сергеевна!', 'Когда Разговоры о важном?', 'Как уроки в начальных классах?'], fallbackReplies: ['В начальных классах я веду уроки, а у вашего класса — только Разговоры о важном!', 'Жду всех на Разговорах о важном — обсудим важные темы!'], history: [] },
+            { id: 'director', name: 'Борис Сергеевич', role: 'Директор школы', avatar: '👔', voicePitch: 320, headerGradient: 'from-slate-700/95 to-slate-900/95', bodyColor: '#1e293b', hairColor: '#cbd5e1', x: 900, y: 670, homeX: 900, homeY: 670, moveRadius: 90, speed: 44, targetX: 900, targetY: 670, hasVision: true, visionAngle: 0, visionRange: 320, visionFov: 0.65, aiTimer: 0, activityText: 'Следит за порядком', speechBubble: '', speechTimer: 0, personality: 'Солидный директор. Не терпит беготни!', quickReplies: ['Добрый день, Борис Сергеевич!', 'Я иду шагом, не бегаю!', 'Школа выглядит отлично!'], fallbackReplies: ['В коридоре не бегать! Школа — храм знаний.', 'Рад видеть примерного ученика.'], history: [] },
+            { id: 'nerd', name: 'Димон', role: 'Одноклассник (средний класс)', avatar: '🤓', voicePitch: 560, headerGradient: 'from-blue-600/90 to-cyan-600/90', bodyColor: '#0284c7', hairColor: '#451a03', x: 365, y: 315, homeX: 365, homeY: 315, moveRadius: 20, speed: 28, targetX: 365, targetY: 315, hasVision: false, aiTimer: 1.5, activityText: 'Зубрит конспект', speechBubble: '', speechTimer: 0, personality: 'Умный очкарик из среднего класса. Может дать шпаргалку.', quickReplies: ['Димон, дай шпаргалку!', 'Что будет на контрольной?', 'Держи пятюню!'], fallbackReplies: ['Тсс, держи шпаргалку, только не спались!', 'Я уже все задачи со звёздочкой прорешал.'], history: [] },
+            { id: 'bully', name: 'Макс', role: 'Одноклассник (средний класс)', avatar: '😎', voicePitch: 410, headerGradient: 'from-purple-600/90 to-indigo-700/90', bodyColor: '#7e22ce', hairColor: '#1e293b', x: 225, y: 900, homeX: 225, homeY: 900, moveRadius: 45, speed: 40, targetX: 225, targetY: 900, hasVision: false, aiTimer: 0.7, activityText: 'Трясёт автомат 🥤', speechBubble: '', speechTimer: 0, personality: 'Весёлый хулиган из среднего класса. Трясёт автомат и пускает самолётики.', quickReplies: ['Здарова, Макс!', 'Запусти самолётик!', 'Угости жвачкой!'], fallbackReplies: ['Йоу, чел! Автомат почти сдался!', 'Главное — не попадайся директору!'], history: [] },
+            { id: 'gossip', name: 'Алина', role: 'Одноклассница (средний класс)', avatar: '💅', voicePitch: 680, headerGradient: 'from-pink-500/90 to-rose-500/90', bodyColor: '#ec4899', hairColor: '#facc15', x: 780, y: 630, homeX: 780, homeY: 630, moveRadius: 55, speed: 38, targetX: 780, targetY: 630, hasVision: false, aiTimer: 2.1, activityText: 'Делает селфи 📸', speechBubble: '', speechTimer: 0, personality: 'Одноклассница из среднего класса. Снимает кружочки у шкафчиков.', quickReplies: ['Топовый прикид!', 'Какие сплетни?', 'Снимем тикток?'], fallbackReplies: ['Омайгад, Макс опять сломал автомат?!', 'У тебя стопроцентный вайб!'], history: [] },
+            { id: 'cook', name: 'Тётя Зина', role: 'Хозяйка буфета', avatar: '👩‍🍳', voicePitch: 490, headerGradient: 'from-amber-500/90 to-orange-600/90', bodyColor: '#d97706', hairColor: '#f8fafc', x: 1720, y: 230, homeX: 1720, homeY: 230, moveRadius: 24, speed: 28, targetX: 1720, targetY: 230, hasVision: false, aiTimer: 0, activityText: 'Печёт пирожки 🥟', speechBubble: '', speechTimer: 0, personality: 'Добрая буфетчица. Называет игрока «касатик».', quickReplies: ['Что вкусного?', 'Можно пирожок?', 'Вы лучшая!'], fallbackReplies: ['Кушай хорошо, касатик, пятёрки сами придут!', 'Свежие пирожки с повидлом, налетай!'], history: [] },
+            { id: 'pe_teacher', name: 'Виктор Петрович', role: 'Учитель физкультуры (Спортзал)', avatar: '🏃‍♂️', voicePitch: 380, headerGradient: 'from-emerald-600/90 to-teal-700/90', bodyColor: '#059669', hairColor: '#334155', x: 1320, y: 900, homeX: 1320, homeY: 900, moveRadius: 50, speed: 42, targetX: 1320, targetY: 900, hasVision: true, visionAngle: Math.PI, visionRange: 310, visionFov: 0.65, aiTimer: 0, activityText: 'Делает приседания', speechBubble: '', speechTimer: 0, personality: 'Бодрый физрук. Принимает нормативы на турнике.', quickReplies: ['Физкульт-привет!', 'Готов сдать норматив!', 'Как накачать бицепс?'], fallbackReplies: ['Фьють! Раз-два, выше подбородок, чемпион!', 'В здоровом теле — здоровый дух!'], history: [] }
         ];
 
         const gameState = {
@@ -659,7 +692,7 @@
             if (id === 'q_board') { gameState.grades.math = Math.min(5, gameState.grades.math + 1); }
             if (id === 'q_pie') { gameState.reputation = Math.min(CFG.REP_MAX, gameState.reputation + 15); }
             if (id === 'q_pullup') { gameState.grades.pe = Math.min(5, gameState.grades.pe + 1); }
-            updateHud();
+            updateHud(true);
         }
 
         function addItemToInventory(itemName) {
@@ -672,7 +705,7 @@
             gameState.inventory.push({ ...item });
             if (itemName === 'Шпаргалка по алгебре') completeQuest('q_cheat');
             if (itemName === 'Жвачка по секрету') gameState.reputation = Math.min(CFG.REP_MAX, gameState.reputation + 5);
-            updateHud();
+            updateHud(true);
             return true;
         }
 
@@ -697,7 +730,7 @@
             }
             sfx.playReward();
             gameState.inventory.splice(index, 1);
-            updateHud();
+            updateHud(true);
         }
 
         let lastHudSignature = '';
@@ -1168,12 +1201,11 @@
                     if (npc.speechTimer === 0) npc.speechBubble = '';
                 }
 
-                // Безопасное плавное патрулирование вокруг homeX/homeY без телепортации в стены
                 npc.aiTimer += dt;
                 if (npc.aiTimer >= 3.2) {
                     npc.aiTimer = 0;
                     const ang = Math.random() * Math.PI * 2;
-                    const r = Math.random() * (npc.moveRadius || 30);
+                    const r = Math.random() * (npc.moveRadius || 24);
                     npc.targetX = npc.homeX + Math.cos(ang) * r;
                     npc.targetY = npc.homeY + Math.sin(ang) * r;
                 }
@@ -1182,16 +1214,15 @@
                 const toTy = (npc.targetY ?? npc.homeY) - npc.y;
                 const distToTarget = Math.hypot(toTx, toTy);
                 if (distToTarget > 3 && !gameState.isDialogueOpen) {
-                    const step = Math.min(distToTarget, (npc.speed || 35) * dt);
+                    const step = Math.min(distToTarget, (npc.speed || 32) * dt);
                     npc.x += (toTx / distToTarget) * step;
                     npc.y += (toTy / distToTarget) * step;
                     npc.visionAngle = Math.atan2(toTy, toTx);
                     resolveCircleObstacleCollision(npc, 14);
                 }
 
-                // Если NPC ушёл слишком далеко от своей зоны — плавно возвращаем
                 const distHome = Math.hypot(npc.x - npc.homeX, npc.y - npc.homeY);
-                if (distHome > (npc.moveRadius || 30) + 40) {
+                if (distHome > (npc.moveRadius || 24) + 32) {
                     npc.targetX = npc.homeX;
                     npc.targetY = npc.homeY;
                 }
@@ -1239,7 +1270,7 @@
                     gameState.grades.behavior = Math.max(2, gameState.grades.behavior - 1);
                     sfx.playAlert();
                     showToast('🚨 Попался! Поведение снижено.', 'warn');
-                    openDialogueWithNpc(spottingNpc || NPCS[2], 'Нарушение правил школы!', true);
+                    openDialogueWithNpc(spottingNpc || NPCS[3], 'Нарушение правил школы!', true);
                 }
             } else {
                 gameState.suspicion = Math.max(0, gameState.suspicion - CFG.SUSPICION_DECAY * dt);
@@ -1468,7 +1499,7 @@
                 gameState.started = true;
                 lastTs = performance.now();
                 if (helpModal) helpModal.classList.add('hidden');
-                showToast('🔔 Добро пожаловать в средний класс! Удачного дня!', 'good');
+                showToast('🔔 Добро пожаловать в средний класс! Загляни в разные кабинеты.', 'good');
                 updateHud(true);
             };
             if (btnStart) {
