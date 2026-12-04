@@ -41,6 +41,10 @@
             background: rgba(255, 255, 255, 0.35);
             border-radius: 10px;
         }
+        .chat-scroll, #diaryModal > div, #helpModal > div {
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
         @keyframes pulseGlow {
             0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(250, 204, 21, 0.65); }
             50% { transform: scale(1.04); box-shadow: 0 0 24px rgba(250, 204, 21, 0.95); }
@@ -60,6 +64,12 @@
             user-select: text !important;
             -webkit-user-select: text !important;
         }
+        body.dialogue-open #mobileJoystickArea,
+        body.dialogue-open #mobileActionZone {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
     </style>
 </head>
 <body class="relative text-slate-800">
@@ -67,30 +77,30 @@
     <!-- Игровой 2.5D Canvas -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Верхняя панель HUD -->
-    <div class="fixed top-0 left-0 right-0 p-1.5 sm:p-3 pointer-events-none flex justify-between items-start gap-1 sm:gap-1.5 z-10">
+    <!-- Верхняя панель HUD (как раньше) -->
+    <div class="fixed top-0 left-0 right-0 p-2 sm:p-3 pointer-events-none flex justify-between items-start gap-1.5 z-10">
         <!-- Левый блок: Статы игрока и Рюкзак -->
-        <div class="flex flex-col gap-1 pointer-events-auto max-w-[54%] sm:max-w-none">
-            <div class="bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2 py-1 sm:px-3.5 sm:py-2 shadow-xl flex items-center gap-1.5 sm:gap-3.5 flex-wrap">
-                <div class="flex items-center gap-1 font-extrabold text-amber-400 text-[11px] sm:text-sm" title="Репутация">
+        <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[58%] sm:max-w-none">
+            <div class="bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3.5 flex-wrap">
+                <div class="flex items-center gap-1 font-extrabold text-amber-400 text-xs sm:text-sm" title="Репутация">
                     <span>⭐</span><span id="hudRep">50</span>
                 </div>
-                <div class="h-3.5 w-[1px] bg-white/15"></div>
-                <div class="flex items-center gap-1 font-extrabold text-lime-400 text-[11px] sm:text-sm" title="Школьные рубли">
+                <div class="h-4 w-[1px] bg-white/15"></div>
+                <div class="flex items-center gap-1 font-extrabold text-lime-400 text-xs sm:text-sm" title="Школьные рубли">
                     <span>💰</span><span id="hudCoins">65₽</span>
                 </div>
-                <div class="h-3.5 w-[1px] bg-white/15"></div>
-                <div class="flex items-center gap-1 font-extrabold text-orange-300 text-[11px] sm:text-sm" title="Сытость / Энергия">
+                <div class="h-4 w-[1px] bg-white/15"></div>
+                <div class="flex items-center gap-1 font-extrabold text-orange-300 text-xs sm:text-sm" title="Сытость / Энергия">
                     <span>🥟</span><span id="hudEnergy">85%</span>
                 </div>
-                <div class="h-3.5 w-[1px] bg-white/15 hidden sm:block"></div>
+                <div class="h-4 w-[1px] bg-white/15 hidden sm:block"></div>
                 <div class="hidden sm:flex items-center gap-1 font-extrabold text-emerald-400 text-xs sm:text-sm" title="Настроение">
                     <span id="hudMoodEmoji">😄</span><span id="hudMood">80%</span>
                 </div>
             </div>
 
             <!-- Мини-инвентарь -->
-            <div class="bg-slate-900/80 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2 py-0.5 sm:px-2.5 sm:py-1 shadow-lg flex items-center gap-1 self-start max-w-full overflow-x-auto">
+            <div class="bg-slate-900/80 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1 shadow-lg flex items-center gap-1.5 self-start max-w-full overflow-x-auto">
                 <span class="text-[10px] font-extrabold text-slate-400 uppercase shrink-0">🎒:</span>
                 <div id="inventoryList" class="flex items-center gap-1"></div>
             </div>
@@ -98,8 +108,8 @@
 
         <!-- Центральный блок: Расписание, Звонок и Палево -->
         <div class="flex flex-col items-center gap-1 pointer-events-none">
-            <div class="pointer-events-auto bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-2.5 py-1 sm:px-4 sm:py-2 shadow-xl flex items-center gap-1.5 sm:gap-3">
-                <div id="periodBadge" class="px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">
+            <div class="pointer-events-auto bg-slate-900/85 backdrop-blur-md border border-white/15 text-white rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3">
+                <div id="periodBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">
                     🔔 Перемена 1
                 </div>
                 <div class="flex flex-col items-end">
@@ -109,7 +119,7 @@
             </div>
 
             <!-- Индикатор внимания учителя / директора -->
-            <div id="suspicionBox" class="hidden pointer-events-none bg-slate-950/90 backdrop-blur-md border border-rose-500/60 rounded-xl px-2.5 py-1 shadow-lg w-40 sm:w-56">
+            <div id="suspicionBox" class="hidden pointer-events-none bg-slate-950/90 backdrop-blur-md border border-rose-500/60 rounded-xl px-2.5 py-1 shadow-lg w-44 sm:w-56">
                 <div class="flex justify-between items-center text-[10px] font-black uppercase mb-0.5">
                     <span id="suspicionLabel" class="text-rose-400 truncate">👁️ Учитель видит!</span>
                     <span id="suspicionPercent" class="text-white ml-1">0%</span>
@@ -122,30 +132,30 @@
 
         <!-- Правый блок: Дневник, Стелс, Звук -->
         <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5">
-            <button id="btnOpenDiary" title="Школьный дневник и задания [Tab]" class="px-2 sm:px-3 h-8 sm:h-10 bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-300/30 rounded-2xl shadow-lg flex items-center gap-1 text-xs font-extrabold transition active:scale-95 relative">
+            <button type="button" id="btnOpenDiary" title="Школьный дневник и задания [Tab]" class="px-2.5 sm:px-3 h-9 sm:h-10 bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-300/30 rounded-2xl shadow-lg flex items-center gap-1.5 text-xs font-extrabold transition active:scale-95 relative">
                 <span>📓</span>
                 <span class="hidden md:inline">Дневник</span>
                 <span id="questBadgeDot" class="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5"></span>
             </button>
-            <button id="btnToggleStealth" title="Красться / Бежать [Shift]" class="w-8 h-8 sm:w-auto sm:px-3 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs font-extrabold transition active:scale-95">
+            <button type="button" id="btnToggleStealth" title="Красться / Бежать [Shift]" class="w-9 h-9 sm:w-auto sm:px-3 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs font-extrabold transition active:scale-95">
                 <span id="stealthIcon">👟</span>
                 <span id="stealthLabel" class="hidden lg:inline">Обычный шаг</span>
             </button>
-            <button id="btnToggleSound" title="Вкл/Выкл звук" class="w-8 h-8 sm:w-10 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center text-xs sm:text-base transition active:scale-95">
+            <button type="button" id="btnToggleSound" title="Вкл/Выкл звук" class="w-9 h-9 sm:w-10 sm:h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg flex items-center justify-center text-sm sm:text-base transition active:scale-95">
                 🔊
             </button>
-            <button id="btnToggleHelp" title="Правила" class="hidden sm:flex w-10 h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg items-center justify-center text-base transition active:scale-95">
+            <button type="button" id="btnToggleHelp" title="Правила" class="hidden sm:flex w-10 h-10 bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 rounded-2xl shadow-lg items-center justify-center text-base transition active:scale-95">
                 ❓
             </button>
         </div>
     </div>
 
     <!-- Всплывающие уведомления -->
-    <div id="toastContainer" class="fixed top-16 sm:top-24 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none w-11/12 max-w-md"></div>
+    <div id="toastContainer" class="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none w-11/12 max-w-md"></div>
 
     <!-- Десктопная кнопка взаимодействия -->
     <div id="desktopInteractPrompt" class="hidden sm:flex fixed bottom-8 left-1/2 -translate-x-1/2 z-20">
-        <button id="btnDesktopInteract" class="btn-interact-pulse bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-2xl border-b-4 border-amber-600 shadow-2xl flex items-center gap-2 text-sm transition active:translate-y-0.5">
+        <button type="button" id="btnDesktopInteract" class="btn-interact-pulse bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-2xl border-b-4 border-amber-600 shadow-2xl flex items-center gap-2 text-sm transition active:translate-y-0.5">
             <span id="desktopInteractIcon">💬</span>
             <span id="desktopInteractText">Поговорить</span>
             <span class="bg-amber-600/20 text-amber-950 text-xs px-2 py-0.5 rounded-lg ml-1">[E]</span>
@@ -153,19 +163,19 @@
     </div>
 
     <!-- МОБИЛЬНОЕ СЕНСОРНОЕ УПРАВЛЕНИЕ -->
-    <div id="mobileJoystickArea" class="sm:hidden fixed bottom-0 left-0 w-1/2 h-40 z-20 touch-none">
-        <div id="mobileJoystickBase" class="absolute bottom-4 left-4 w-20 h-20 rounded-full bg-slate-900/45 backdrop-blur-sm border-2 border-white/25 flex items-center justify-center pointer-events-none transition-opacity">
-            <div id="mobileJoystickKnob" class="w-8 h-8 rounded-full bg-white/85 shadow-lg border border-slate-300"></div>
+    <div id="mobileJoystickArea" class="sm:hidden fixed bottom-0 left-0 w-1/2 h-44 z-20 touch-none">
+        <div id="mobileJoystickBase" class="absolute bottom-6 left-6 w-24 h-24 rounded-full bg-slate-900/45 backdrop-blur-sm border-2 border-white/25 flex items-center justify-center pointer-events-none transition-opacity">
+            <div id="mobileJoystickKnob" class="w-10 h-10 rounded-full bg-white/85 shadow-lg border border-slate-300"></div>
         </div>
     </div>
 
-    <div id="mobileActionZone" class="sm:hidden fixed bottom-4 right-4 z-20 flex flex-col items-end gap-2.5">
-        <button id="btnMobileSprint" class="w-11 h-11 rounded-full bg-slate-900/75 active:bg-sky-500 text-white border-2 border-white/25 shadow-xl flex items-center justify-center text-base font-black backdrop-blur-sm transition">
+    <div id="mobileActionZone" class="sm:hidden fixed bottom-6 right-5 z-20 flex flex-col items-end gap-3">
+        <button type="button" id="btnMobileSprint" class="w-12 h-12 rounded-full bg-slate-900/75 active:bg-sky-500 text-white border-2 border-white/25 shadow-xl flex items-center justify-center text-lg font-black backdrop-blur-sm transition">
             ⚡
         </button>
-        <button id="btnMobileAction" class="h-14 px-3.5 min-w-[4rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md">
-            <span id="mobileActionIcon" class="text-lg leading-none">👀</span>
-            <span id="mobileActionLabel" class="text-[9px] font-black uppercase mt-1 tracking-tight">Осмотр</span>
+        <button type="button" id="btnMobileAction" class="h-16 px-4 min-w-[4.5rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md">
+            <span id="mobileActionIcon" class="text-xl leading-none">👀</span>
+            <span id="mobileActionLabel" class="text-[10px] font-black uppercase mt-1 tracking-tight">Осмотр</span>
         </button>
     </div>
 
@@ -188,12 +198,12 @@
 
                 <div id="dlgSpecialActions" class="hidden flex items-center gap-1.5 shrink-0"></div>
 
-                <button id="btnCloseDialogue" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-base transition active:scale-95 shrink-0" title="Закрыть чат [Esc]">
+                <button type="button" id="btnCloseDialogue" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-base transition active:scale-95 shrink-0" title="Закрыть чат [Esc]">
                     ✕
                 </button>
             </div>
 
-            <div id="chatMessages" class="max-h-28 sm:max-h-40 overflow-y-auto px-3.5 py-2 space-y-2 chat-scroll text-xs sm:text-sm"></div>
+            <div id="chatMessages" class="max-h-32 sm:max-h-40 overflow-y-auto px-3.5 py-2 space-y-2 chat-scroll text-xs sm:text-sm"></div>
 
             <div id="quickReplies" class="px-3 py-1.5 bg-slate-950/45 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto chat-scroll"></div>
 
@@ -218,29 +228,29 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: ШКОЛЬНЫЙ ДНЕВНИК И ЗАДАНИЯ -->
-    <div id="diaryModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-2.5 sm:p-4">
-        <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-4 sm:p-5 shadow-2xl border border-white/15 max-h-[88dvh] overflow-y-auto chat-scroll">
+    <div id="diaryModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-5 shadow-2xl border border-white/15 max-h-[88dvh] overflow-y-auto chat-scroll">
             <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">📓</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-black">Школьный Дневник</h2>
-                        <p class="text-xs text-slate-400 font-semibold">Средний класс • Успеваемость и расписание</p>
+                        <p class="text-xs text-slate-400 font-semibold">Успеваемость, квесты и расписание дня</p>
                     </div>
                 </div>
-                <button id="btnCloseDiary" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+                <button type="button" id="btnCloseDiary" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
             </div>
 
             <div class="grid grid-cols-3 gap-2 mb-4">
-                <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2 sm:p-2.5 text-center">
+                <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center">
                     <div class="text-[11px] text-slate-400 font-bold">📐 Математика</div>
                     <div id="diaryMathGrade" class="text-2xl font-black text-sky-400 mt-0.5">4</div>
                 </div>
-                <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2 sm:p-2.5 text-center">
+                <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center">
                     <div class="text-[11px] text-slate-400 font-bold">🏀 Физ-ра</div>
                     <div id="diaryPeGrade" class="text-2xl font-black text-emerald-400 mt-0.5">4</div>
                 </div>
-                <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2 sm:p-2.5 text-center">
+                <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-2.5 text-center">
                     <div class="text-[11px] text-slate-400 font-bold">👔 Поведение</div>
                     <div id="diaryBehaviorGrade" class="text-2xl font-black text-amber-400 mt-0.5">5</div>
                 </div>
@@ -250,43 +260,43 @@
             <div id="diaryQuestsList" class="space-y-2 mb-4"></div>
 
             <div class="bg-indigo-950/40 border border-indigo-400/20 rounded-2xl p-3 text-xs text-slate-300 space-y-1">
-                <div class="font-black text-indigo-300 mb-1">🔔 Расписание среднего класса:</div>
+                <div class="font-black text-indigo-300 mb-1">🔔 Расписание на сегодня (Средний класс):</div>
                 <div>1. <b>Перемена 1</b> — знакомство, буфет, шкафчики</div>
-                <div>2. <b>Урок 1: Математика</b> — сиди за партой или решай пример у доски</div>
+                <div>2. <b>Урок 1: Математика</b> — ведёт Марья Ивановна (разные учителя по предметам)</div>
                 <div>3. <b>Большая перемена</b> — тусовка, самолётики Макса, патруль Директора</div>
-                <div>4. <b>Урок 2: Физкультура</b> — беги в Спортзал к Виктору Петровичу!</div>
-                <div>5. <b>Разговоры о важном</b> — ведёт классный руководитель Елена Сергеевна (в началке ведёт уроки)</div>
+                <div>4. <b>Урок 2: Физкультура</b> — ведёт Виктор Петрович в Спортзале</div>
+                <div>5. <b>Разговоры о важном</b> — ведёт классный руководитель Елена Сергеевна (уроки она ведёт у начальных классов)</div>
             </div>
         </div>
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: МИНИ-ИГРА -->
-    <div id="miniGameModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-slate-900 text-white max-w-md w-full rounded-3xl p-4 sm:p-5 shadow-2xl border border-white/15 text-center">
+    <div id="miniGameModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white max-w-md w-full rounded-3xl p-5 shadow-2xl border border-white/15 text-center">
             <div id="mgIcon" class="text-4xl mb-2">📐</div>
             <h3 id="mgTitle" class="text-xl font-black mb-1">Задача у доски</h3>
             <p id="mgDesc" class="text-xs sm:text-sm text-slate-300 mb-4">Реши пример быстрее всех, чтобы получить пятёрку!</p>
             <div id="mgContent" class="mb-4"></div>
-            <button id="btnCloseMiniGame" class="w-full py-2.5 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-xs text-slate-300">Отмена</button>
+            <button type="button" id="btnCloseMiniGame" class="w-full py-2.5 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-xs text-slate-300">Отмена</button>
         </div>
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО ПОМОЩИ / СТАРТА -->
-    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-4 sm:p-6 shadow-2xl border border-white/15 text-center max-h-[92dvh] overflow-y-auto chat-scroll my-auto">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl mx-auto mb-2">
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white max-w-lg w-full rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/15 text-center">
+            <div class="w-14 h-14 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-2.5">
                 🏫
             </div>
-            <h1 class="text-lg sm:text-2xl font-black text-white mb-1">Школьные Будни AI <span class="text-amber-400">2.5D</span></h1>
-            <p class="text-slate-300 font-semibold text-xs sm:text-sm mb-3 sm:mb-4">
-                Средний класс: разные учителя по предметам, классный руководитель Елена Сергеевна ведёт уроки в началке, а у нас — «Разговоры о важном».
+            <h1 class="text-xl sm:text-2xl font-black text-white mb-1">Школьные Будни AI <span class="text-amber-400">2.5D</span></h1>
+            <p class="text-slate-300 font-semibold text-xs sm:text-sm mb-4">
+                Средний класс: разные учителя по предметам, классный руководитель Елена Сергеевна ведёт уроки в начальных классах, а у нас — «Разговоры о важном».
             </p>
-            <div class="bg-slate-950/70 rounded-2xl p-3 sm:p-3.5 text-left space-y-2 mb-4 sm:mb-5 border border-white/10 text-[11px] sm:text-xs text-slate-200">
+            <div class="bg-slate-950/70 rounded-2xl p-3.5 text-left space-y-2 mb-5 border border-white/10 text-xs text-slate-200">
                 <div>🕹️ <b>Управление:</b> На ПК — <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">WASD</kbd>, <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">E</kbd> (действие), <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Shift</kbd> (стелс). На телефоне — левый джойстик и правые кнопки!</div>
-                <div>🎉 <b>Живые перемены:</b> Ученики и учителя заняты своими делами, болтают, пинают автомат с газировкой и пускают самолётики.</div>
+                <div>🎉 <b>Живые перемены:</b> Ученики и учителя заняты своими делами, болтают друг с другом, пинают автомат с газировкой и пускают бумажные самолётики.</div>
                 <div>👁️ <b>Учитель и Директор видят!</b> На математике сиди за партой, на физ-ре беги в спортзал, а на перемене не бегай перед Директором!</div>
             </div>
-            <button id="btnStartGame" type="button" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base py-3 rounded-2xl shadow-lg border-b-4 border-orange-700 transition active:translate-y-0.5 cursor-pointer">
+            <button type="button" id="btnStartGame" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base py-3 rounded-2xl shadow-lg border-b-4 border-orange-700 transition active:translate-y-0.5 cursor-pointer">
                 Начать школьный день 🚀
             </button>
         </div>
@@ -308,11 +318,6 @@
             CAUGHT_COOLDOWN: 4
         };
 
-        /**
-         * ============================================================================
-         * 1. СИНТЕЗАТОР ЗВУКА (WEB AUDIO API)
-         * ============================================================================
-         */
         class SoundEffects {
             constructor() {
                 this.enabled = true;
@@ -321,121 +326,127 @@
                 this.lastBlipTime = 0;
             }
             init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                } catch (_) {}
             }
             playStep(mode = 'normal') {
                 if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const interval = mode === 'stealth' ? 0.45 : (mode === 'sprint' ? 0.19 : 0.27);
-                if (now - this.lastStepTime < interval) return;
-                this.lastStepTime = now;
-
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(mode === 'stealth' ? 80 : 125 + Math.random() * 25, now);
-                osc.frequency.exponentialRampToValueAtTime(40, now + 0.05);
-
-                gain.gain.setValueAtTime(mode === 'stealth' ? 0.02 : 0.05, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.055);
-            }
-            playTypeBlip(pitch = 520) {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                if (now - this.lastBlipTime < 0.045) return;
-                this.lastBlipTime = now;
-
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(pitch + (Math.random() - 0.5) * 65, now);
-                gain.gain.setValueAtTime(0.032, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.04);
-            }
-            playSchoolBell() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                for (let i = 0; i < 12; i++) {
-                    const t = now + i * 0.065;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046, t);
-                    gain.gain.setValueAtTime(0.055, t);
-                    gain.gain.exponentialRampToValueAtTime(0.003, t + 0.055);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.06);
-                }
-            }
-            playAlert() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(350, now);
-                osc.frequency.linearRampToValueAtTime(210, now + 0.24);
-                gain.gain.setValueAtTime(0.08, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.26);
-            }
-            playReward() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-                    const t = now + idx * 0.07;
+                try {
+                    const now = this.ctx.currentTime;
+                    const interval = mode === 'stealth' ? 0.45 : (mode === 'sprint' ? 0.19 : 0.27);
+                    if (now - this.lastStepTime < interval) return;
+                    this.lastStepTime = now;
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, t);
-                    gain.gain.setValueAtTime(0.075, t);
-                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                    osc.frequency.setValueAtTime(mode === 'stealth' ? 80 : 125 + Math.random() * 25, now);
+                    osc.frequency.exponentialRampToValueAtTime(40, now + 0.05);
+                    gain.gain.setValueAtTime(mode === 'stealth' ? 0.02 : 0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.16);
-                });
+                    osc.start(now);
+                    osc.stop(now + 0.055);
+                } catch (_) {}
+            }
+            playTypeBlip(pitch = 520) {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    if (now - this.lastBlipTime < 0.045) return;
+                    this.lastBlipTime = now;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(pitch + (Math.random() - 0.5) * 65, now);
+                    gain.gain.setValueAtTime(0.032, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                } catch (_) {}
+            }
+            playSchoolBell() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    for (let i = 0; i < 12; i++) {
+                        const t = now + i * 0.065;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046, t);
+                        gain.gain.setValueAtTime(0.055, t);
+                        gain.gain.exponentialRampToValueAtTime(0.003, t + 0.055);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.06);
+                    }
+                } catch (_) {}
+            }
+            playAlert() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(350, now);
+                    osc.frequency.linearRampToValueAtTime(210, now + 0.24);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } catch (_) {}
+            }
+            playReward() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const t = now + idx * 0.07;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.075, t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.16);
+                    });
+                } catch (_) {}
             }
             playCoin() {
                 if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(987, now);
-                osc.frequency.setValueAtTime(1318, now + 0.07);
-                gain.gain.setValueAtTime(0.07, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.21);
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987, now);
+                    osc.frequency.setValueAtTime(1318, now + 0.07);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.21);
+                } catch (_) {}
             }
         }
         const sfx = new SoundEffects();
 
-        /**
-         * ============================================================================
-         * 2. КАРТА ШКОЛЫ, КЭШИРОВАНИЕ СТАТИЧНОГО МИРА В OFFSCREEN CANVAS
-         * ============================================================================
-         */
         const WORLD_W = 1800;
         const WORLD_H = 1200;
         const WALL_HEIGHT = 44;
@@ -585,7 +596,8 @@
             { id: 'break1', name: '🔔 Перемена 1', duration: 38, isLesson: false, lessonType: 'none', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30', announce: 'Перемена! Макс у автомата, Директор вышел в коридор.' },
             { id: 'lesson_math', name: '📐 Урок 1: Математика', duration: 50, isLesson: true, lessonType: 'math', badgeClass: 'bg-rose-500/25 text-rose-300 border-rose-400/40', announce: 'Звонок на Математику! Садись за свою парту!' },
             { id: 'break2', name: '🍔 Большая Перемена', duration: 42, isLesson: false, lessonType: 'none', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30', announce: 'Большая перемена! Осторожно, Директор патрулирует!' },
-            { id: 'lesson_pe', name: '🏀 Урок 2: Физ-ра', duration: 48, isLesson: true, lessonType: 'pe', badgeClass: 'bg-sky-500/25 text-sky-300 border-sky-400/40', announce: 'Звонок на Физкультуру! Беги в Спортзал!' }
+            { id: 'lesson_pe', name: '🏀 Урок 2: Физ-ра', duration: 48, isLesson: true, lessonType: 'pe', badgeClass: 'bg-sky-500/25 text-sky-300 border-sky-400/40', announce: 'Звонок на Физкультуру! Беги в Спортзал!' },
+            { id: 'lesson_important', name: '🗣️ Разговоры о важном', duration: 40, isLesson: true, lessonType: 'important', badgeClass: 'bg-indigo-500/25 text-indigo-300 border-indigo-400/40', announce: 'Разговоры о важном! Ведёт классный руководитель Елена Сергеевна.' }
         ];
 
         const QUESTS = [
@@ -596,14 +608,14 @@
         ];
 
         const NPCS = [
-            { id: 'teacher', name: 'Марья Ивановна', role: 'Учительница математики', avatar: '👩‍🏫', voicePitch: 620, headerGradient: 'from-rose-600/90 to-red-700/90', bodyColor: '#be123c', hairColor: '#94a3b8', x: 210, y: 205, homeX: 210, homeY: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 330, visionFov: 0.72, aiTimer: 0, activityText: 'Проверяет тетради', speechBubble: '', speechTimer: 0, personality: 'Строгая, но справедливая учительница математики.', quickReplies: ['Здравствуйте, Марья Ивановна!', 'Можно выйти к доске?', 'Какое домашнее задание?'], fallbackReplies: ['Садись за парту и повтори интегралы!', 'Дисциплина — залог пятёрки!'], history: [] },
-            { id: 'class_lead', name: 'Елена Сергеевна', role: 'Классный руководитель (Разговоры о важном; уроки в началке)', avatar: '📚', voicePitch: 590, headerGradient: 'from-indigo-600/90 to-purple-700/90', bodyColor: '#4f46e5', hairColor: '#78350f', x: 540, y: 585, homeX: 540, homeY: 585, hasVision: false, visionAngle: Math.PI / 2, visionRange: 240, visionFov: 0.6, aiTimer: 1.2, activityText: 'После уроков в началке', speechBubble: '', speechTimer: 0, personality: 'Бывший учитель начальных классов среднего класса. В начальных классах ведёт уроки, а у класса игрока ведёт только Разговоры о важном.', quickReplies: ['Здравствуйте, Елена Сергеевна!', 'Когда Разговоры о важном?', 'Как дела в начальных классах?'], fallbackReplies: ['В начальных классах сейчас уроки, а у нашего класса — только Разговоры о важном!', 'Жду всех на Разговорах о важном — обсудим важные темы!'], history: [] },
-            { id: 'director', name: 'Борис Сергеевич', role: 'Директор школы', avatar: '👔', voicePitch: 320, headerGradient: 'from-slate-700/95 to-slate-900/95', bodyColor: '#1e293b', hairColor: '#cbd5e1', x: 860, y: 650, homeX: 860, homeY: 650, hasVision: true, visionAngle: 0, visionRange: 320, visionFov: 0.65, aiTimer: 0, activityText: 'Следит за порядком', speechBubble: '', speechTimer: 0, personality: 'Солидный директор. Не терпит беготни!', quickReplies: ['Добрый день, Борис Сергеевич!', 'Я иду шагом, не бегаю!', 'Школа выглядит отлично!'], fallbackReplies: ['В коридоре не бегать! Школа — храм знаний.', 'Рад видеть примерного ученика.'], history: [] },
-            { id: 'nerd', name: 'Димон', role: 'Одноклассник из среднего класса', avatar: '🤓', voicePitch: 560, headerGradient: 'from-blue-600/90 to-cyan-600/90', bodyColor: '#0284c7', hairColor: '#451a03', x: 365, y: 315, homeX: 365, homeY: 315, hasVision: false, aiTimer: 1.5, activityText: 'Зубрит конспект', speechBubble: '', speechTimer: 0, personality: 'Умный очкарик-отличник. Может дать шпаргалку.', quickReplies: ['Димон, дай шпаргалку!', 'Что будет на контрольной?', 'Держи пятюню!'], fallbackReplies: ['Тсс, держи шпаргалку, только не спались!', 'Я уже все задачи со звёздочкой прорешал.'], history: [] },
-            { id: 'bully', name: 'Макс', role: 'Одноклассник из среднего класса', avatar: '😎', voicePitch: 410, headerGradient: 'from-purple-600/90 to-indigo-700/90', bodyColor: '#7e22ce', hairColor: '#1e293b', x: 225, y: 900, homeX: 225, homeY: 900, hasVision: false, aiTimer: 0.7, activityText: 'Трясёт автомат 🥤', speechBubble: '', speechTimer: 0, personality: 'Весёлый хулиган. Трясёт автомат и пускает самолётики.', quickReplies: ['Здарова, Макс!', 'Запусти самолётик!', 'Угости жвачкой!'], fallbackReplies: ['Йоу, чел! Автомат почти сдался!', 'Главное — не попадайся директору!'], history: [] },
-            { id: 'gossip', name: 'Алина', role: 'Одноклассница из среднего класса', avatar: '💅', voicePitch: 680, headerGradient: 'from-pink-500/90 to-rose-500/90', bodyColor: '#ec4899', hairColor: '#facc15', x: 780, y: 600, homeX: 780, homeY: 600, hasVision: false, aiTimer: 2.1, activityText: 'Делает селфи 📸', speechBubble: '', speechTimer: 0, personality: 'Королева сплетен. Снимает кружочки у шкафчиков.', quickReplies: ['Топовый прикид!', 'Какие сплетни?', 'Снимем тикток?'], fallbackReplies: ['Омайгад, Макс опять сломал автомат?!', 'У тебя стопроцентный вайб!'], history: [] },
-            { id: 'cook', name: 'Тётя Зина', role: 'Хозяйка буфета', avatar: '👩‍🍳', voicePitch: 490, headerGradient: 'from-amber-500/90 to-orange-600/90', bodyColor: '#d97706', hairColor: '#f8fafc', x: 1550, y: 230, homeX: 1550, homeY: 230, hasVision: false, aiTimer: 0, activityText: 'Печёт пирожки 🥟', speechBubble: '', speechTimer: 0, personality: 'Добрая буфетчица. Называет игрока «касатик».', quickReplies: ['Что вкусного?', 'Можно пирожок?', 'Вы лучшая!'], fallbackReplies: ['Кушай хорошо, касатик, пятёрки сами придут!', 'Свежие пирожки с повидлом, налетай!'], history: [] },
-            { id: 'pe_teacher', name: 'Виктор Петрович', role: 'Учитель физкультуры', avatar: '🏃‍♂️', voicePitch: 380, headerGradient: 'from-emerald-600/90 to-teal-700/90', bodyColor: '#059669', hairColor: '#334155', x: 1240, y: 920, homeX: 1240, homeY: 920, hasVision: true, visionAngle: Math.PI, visionRange: 310, visionFov: 0.65, aiTimer: 0, activityText: 'Делает приседания', speechBubble: '', speechTimer: 0, personality: 'Бодрый физрук. Принимает нормативы на турнике.', quickReplies: ['Физкульт-привет!', 'Готов сдать норматив!', 'Как накачать бицепс?'], fallbackReplies: ['Фьють! Раз-два, выше подбородок, чемпион!', 'В здоровом теле — здоровый дух!'], history: [] }
+            { id: 'teacher', name: 'Марья Ивановна', role: 'Учительница математики', avatar: '👩‍🏫', voicePitch: 620, headerGradient: 'from-rose-600/90 to-red-700/90', bodyColor: '#be123c', hairColor: '#94a3b8', x: 210, y: 205, homeX: 210, homeY: 205, moveRadius: 28, speed: 32, targetX: 210, targetY: 205, hasVision: true, visionAngle: Math.PI / 2, visionRange: 330, visionFov: 0.72, aiTimer: 0, activityText: 'Проверяет тетради', speechBubble: '', speechTimer: 0, personality: 'Строгая, но справедливая учительница математики.', quickReplies: ['Здравствуйте, Марья Ивановна!', 'Можно выйти к доске?', 'Какое домашнее задание?'], fallbackReplies: ['Садись за парту и повтори интегралы!', 'Дисциплина — залог пятёрки!'], history: [] },
+            { id: 'class_lead', name: 'Елена Сергеевна', role: 'Классный руководитель (Разговоры о важном)', avatar: '📚', voicePitch: 590, headerGradient: 'from-indigo-600/90 to-purple-700/90', bodyColor: '#4f46e5', hairColor: '#78350f', x: 540, y: 610, homeX: 540, homeY: 610, moveRadius: 42, speed: 36, targetX: 540, targetY: 610, hasVision: false, visionAngle: Math.PI / 2, visionRange: 240, visionFov: 0.6, aiTimer: 1.2, activityText: 'После уроков в началке', speechBubble: '', speechTimer: 0, personality: 'Бывший учитель начальных классов. В начальных классах ведёт уроки, а у нашего среднего класса ведёт только Разговоры о важном.', quickReplies: ['Здравствуйте, Елена Сергеевна!', 'Когда Разговоры о важном?', 'Как дела в начальных классах?'], fallbackReplies: ['В начальных классах сейчас уроки, а у нашего класса — только Разговоры о важном!', 'Жду всех на Разговорах о важном — обсудим важные темы!'], history: [] },
+            { id: 'director', name: 'Борис Сергеевич', role: 'Директор школы', avatar: '👔', voicePitch: 320, headerGradient: 'from-slate-700/95 to-slate-900/95', bodyColor: '#1e293b', hairColor: '#cbd5e1', x: 860, y: 670, homeX: 860, homeY: 670, moveRadius: 90, speed: 44, targetX: 860, targetY: 670, hasVision: true, visionAngle: 0, visionRange: 320, visionFov: 0.65, aiTimer: 0, activityText: 'Следит за порядком', speechBubble: '', speechTimer: 0, personality: 'Солидный директор. Не терпит беготни!', quickReplies: ['Добрый день, Борис Сергеевич!', 'Я иду шагом, не бегаю!', 'Школа выглядит отлично!'], fallbackReplies: ['В коридоре не бегать! Школа — храм знаний.', 'Рад видеть примерного ученика.'], history: [] },
+            { id: 'nerd', name: 'Димон', role: 'Отличник и мастер шпор', avatar: '🤓', voicePitch: 560, headerGradient: 'from-blue-600/90 to-cyan-600/90', bodyColor: '#0284c7', hairColor: '#451a03', x: 425, y: 315, homeX: 425, homeY: 315, moveRadius: 22, speed: 30, targetX: 425, targetY: 315, hasVision: false, aiTimer: 1.5, activityText: 'Зубрит конспект', speechBubble: '', speechTimer: 0, personality: 'Умный очкарик-отличник. Может дать шпаргалку.', quickReplies: ['Димон, дай шпаргалку!', 'Что будет на контрольной?', 'Держи пятюню!'], fallbackReplies: ['Тсс, держи шпаргалку, только не спались!', 'Я уже все задачи со звёздочкой прорешал.'], history: [] },
+            { id: 'bully', name: 'Макс', role: 'Главный приколист', avatar: '😎', voicePitch: 410, headerGradient: 'from-purple-600/90 to-indigo-700/90', bodyColor: '#7e22ce', hairColor: '#1e293b', x: 225, y: 900, homeX: 225, homeY: 900, moveRadius: 45, speed: 40, targetX: 225, targetY: 900, hasVision: false, aiTimer: 0.7, activityText: 'Трясёт автомат 🥤', speechBubble: '', speechTimer: 0, personality: 'Весёлый хулиган. Трясёт автомат и пускает самолётики.', quickReplies: ['Здарова, Макс!', 'Запусти самолётик!', 'Угости жвачкой!'], fallbackReplies: ['Йоу, чел! Автомат почти сдался!', 'Главное — не попадайся директору!'], history: [] },
+            { id: 'gossip', name: 'Алина', role: 'Модница и блогерша', avatar: '💅', voicePitch: 680, headerGradient: 'from-pink-500/90 to-rose-500/90', bodyColor: '#ec4899', hairColor: '#facc15', x: 780, y: 630, homeX: 780, homeY: 630, moveRadius: 55, speed: 38, targetX: 780, targetY: 630, hasVision: false, aiTimer: 2.1, activityText: 'Делает селфи 📸', speechBubble: '', speechTimer: 0, personality: 'Королева сплетен. Снимает кружочки у шкафчиков.', quickReplies: ['Топовый прикид!', 'Какие сплетни?', 'Снимем тикток?'], fallbackReplies: ['Омайгад, Макс опять сломал автомат?!', 'У тебя стопроцентный вайб!'], history: [] },
+            { id: 'cook', name: 'Тётя Зина', role: 'Хозяйка буфета', avatar: '👩‍🍳', voicePitch: 490, headerGradient: 'from-amber-500/90 to-orange-600/90', bodyColor: '#d97706', hairColor: '#f8fafc', x: 1550, y: 230, homeX: 1550, homeY: 230, moveRadius: 25, speed: 28, targetX: 1550, targetY: 230, hasVision: false, aiTimer: 0, activityText: 'Печёт пирожки 🥟', speechBubble: '', speechTimer: 0, personality: 'Добрая буфетчица. Называет игрока «касатик».', quickReplies: ['Что вкусного?', 'Можно пирожок?', 'Вы лучшая!'], fallbackReplies: ['Кушай хорошо, касатик, пятёрки сами придут!', 'Свежие пирожки с повидлом, налетай!'], history: [] },
+            { id: 'pe_teacher', name: 'Виктор Петрович', role: 'Физрук со свистком', avatar: '🏃‍♂️', voicePitch: 380, headerGradient: 'from-emerald-600/90 to-teal-700/90', bodyColor: '#059669', hairColor: '#334155', x: 1240, y: 920, homeX: 1240, homeY: 920, moveRadius: 50, speed: 42, targetX: 1240, targetY: 920, hasVision: true, visionAngle: Math.PI, visionRange: 310, visionFov: 0.65, aiTimer: 0, activityText: 'Делает приседания', speechBubble: '', speechTimer: 0, personality: 'Бодрый физрук. Принимает нормативы на турнике.', quickReplies: ['Физкульт-привет!', 'Готов сдать норматив!', 'Как накачать бицепс?'], fallbackReplies: ['Фьють! Раз-два, выше подбородок, чемпион!', 'В здоровом теле — здоровый дух!'], history: [] }
         ];
 
         const gameState = {
@@ -688,7 +700,16 @@
             updateHud();
         }
 
-        function updateHud() {
+        let lastHudSignature = '';
+        function updateHud(force = false) {
+            const mins = Math.floor(gameState.gameMinutes);
+            const secLeft = Math.max(0, Math.ceil(gameState.phaseTimer));
+            const invSig = gameState.inventory.map(i => i.name).join('|');
+            const qSig = QUESTS.map(q => q.done ? '1' : '0').join('');
+            const sig = `${gameState.reputation}|${gameState.coins}|${Math.round(gameState.energy)}|${Math.round(gameState.mood)}|${mins}|${secLeft}|${gameState.phaseIndex}|${invSig}|${qSig}`;
+            if (!force && sig === lastHudSignature) return;
+            lastHudSignature = sig;
+
             document.getElementById('hudRep').textContent = gameState.reputation;
             document.getElementById('hudCoins').textContent = `${gameState.coins}₽`;
             document.getElementById('hudEnergy').textContent = `${Math.round(gameState.energy)}%`;
@@ -714,16 +735,15 @@
                 });
             }
 
-            const mins = Math.floor(gameState.gameMinutes);
             const hh = String(Math.floor(mins / 60) % 24).padStart(2, '0');
             const mm = String(mins % 60).padStart(2, '0');
             document.getElementById('hudClock').textContent = `${hh}:${mm}`;
-            document.getElementById('hudPeriodTimer').textContent = `${Math.max(0, Math.ceil(gameState.phaseTimer))}с`;
+            document.getElementById('hudPeriodTimer').textContent = `${secLeft}с`;
 
             const phase = SCHEDULE_PHASES[gameState.phaseIndex];
             const badge = document.getElementById('periodBadge');
             badge.textContent = phase.name;
-            badge.className = `px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide border whitespace-nowrap ${phase.badgeClass}`;
+            badge.className = `px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wide border whitespace-nowrap ${phase.badgeClass}`;
 
             const dot = document.getElementById('questBadgeDot');
             if (dot) dot.classList.toggle('hidden', QUESTS.every(q => q.done));
@@ -811,7 +831,7 @@
                     addItemToInventory('Пирожок с повидлом');
                     completeQuest('q_pie');
                     appendChatBubble(npc.name, 'Держи горячий пирожок, касатик! Уплетай за обе щёки.', false);
-                    updateHud();
+                    updateHud(true);
                 };
                 wrap.appendChild(b);
             } else if (npc.id === 'bully') {
@@ -907,7 +927,7 @@
             if (gameState.isDialogueOpen && gameState.activeNpc?.id === npc.id) {
                 appendChatBubble(npc.name, res.reply, false);
             }
-            updateHud();
+            updateHud(true);
         }
 
         function openMiniGame(spotId) {
@@ -942,7 +962,7 @@
                             gameState.reputation = Math.max(CFG.REP_MIN, gameState.reputation - 4);
                             showToast(`😅 Неверно! Правильный ответ: ${ans}`, 'warn');
                         }
-                        updateHud();
+                        updateHud(true);
                     };
                     content.appendChild(btn);
                 });
@@ -961,7 +981,7 @@
                     sfx.playCoin();
                     addItemToInventory('Газировка «Школьная»');
                     showToast('🥤 Купил газировку!', 'good');
-                    updateHud();
+                    updateHud(true);
                 };
                 content.appendChild(btn);
             } else if (spotId === 'pullup_spot') {
@@ -991,7 +1011,7 @@
                         closeMiniGame();
                         completeQuest('q_pullup');
                         gameState.mood = Math.min(100, gameState.mood + 12);
-                        updateHud();
+                        updateHud(true);
                     }
                 };
                 content.appendChild(counter);
@@ -1009,7 +1029,7 @@
                     gameState.coins += 10;
                     sfx.playCoin();
                     showToast('💰 Нашёл 10₽ в шкафчике!', 'good');
-                    updateHud();
+                    updateHud(true);
                 };
                 content.appendChild(btn);
             }
@@ -1055,29 +1075,37 @@
                 if (target.ref.id === 'my_desk') {
                     gameState.energy = Math.min(100, gameState.energy + 5);
                     showToast('🪑 Отдохнул за своей партой (+5% сытости)', 'good');
-                    updateHud();
+                    updateHud(true);
                 } else {
                     openMiniGame(target.ref.id);
                 }
             }
         }
 
-        function resolveCircleObstacleCollision(entity) {
+        function resolveCircleObstacleCollision(entity, radius = CFG.PLAYER_RADIUS) {
+            if (!Number.isFinite(entity.x) || !Number.isFinite(entity.y)) {
+                entity.x = entity.homeX || 365;
+                entity.y = entity.homeY || 422;
+            }
             for (const ob of OBSTACLES) {
                 const cx = Math.max(ob.x, Math.min(entity.x, ob.x + ob.w));
                 const cy = Math.max(ob.y, Math.min(entity.y, ob.y + ob.h));
                 const dx = entity.x - cx;
                 const dy = entity.y - cy;
                 const d2 = dx * dx + dy * dy;
-                if (d2 < entity.radius * entity.radius) {
-                    const d = Math.sqrt(d2) || 0.001;
-                    const pen = entity.radius - d;
-                    entity.x += (dx / d) * pen;
-                    entity.y += (dy / d) * pen;
+                if (d2 < radius * radius) {
+                    const d = Math.sqrt(d2);
+                    if (d > 0.001) {
+                        const pen = radius - d;
+                        entity.x += (dx / d) * pen;
+                        entity.y += (dy / d) * pen;
+                    } else {
+                        entity.y += radius;
+                    }
                 }
             }
-            entity.x = Math.max(60 + entity.radius, Math.min(WORLD_W - 60 - entity.radius, entity.x));
-            entity.y = Math.max(60 + entity.radius, Math.min(WORLD_H - 60 - entity.radius, entity.y));
+            entity.x = Math.max(60 + radius, Math.min(WORLD_W - 60 - radius, entity.x));
+            entity.y = Math.max(60 + radius, Math.min(WORLD_H - 60 - radius, entity.y));
         }
 
         function isLineBlocked(x1, y1, x2, y2) {
@@ -1121,7 +1149,7 @@
                 p.x += dx * p.speed * speedMult * dt;
                 p.y += dy * p.speed * speedMult * dt;
                 p.walkCycle += dt * (p.sprintMode ? 14 : 9);
-                resolveCircleObstacleCollision(p);
+                resolveCircleObstacleCollision(p, p.radius);
                 sfx.playStep(p.stealthMode ? 'stealth' : (p.sprintMode ? 'sprint' : 'normal'));
             }
 
@@ -1139,31 +1167,48 @@
                     npc.speechTimer = Math.max(0, npc.speechTimer - dt);
                     if (npc.speechTimer === 0) npc.speechBubble = '';
                 }
+
+                // Безопасное плавное патрулирование вокруг homeX/homeY без телепортации в стены
                 npc.aiTimer += dt;
-                if (npc.aiTimer >= 3.5) {
+                if (npc.aiTimer >= 3.2) {
                     npc.aiTimer = 0;
                     const ang = Math.random() * Math.PI * 2;
-                    npc.visionAngle = ang;
-                    const tx = npc.homeX + Math.cos(ang) * 45;
-                    const ty = npc.homeY + Math.sin(ang) * 45;
-                    npc.x += (tx - npc.x) * 0.35;
-                    npc.y += (ty - npc.y) * 0.35;
-                    resolveCircleObstacleCollision(npc);
+                    const r = Math.random() * (npc.moveRadius || 30);
+                    npc.targetX = npc.homeX + Math.cos(ang) * r;
+                    npc.targetY = npc.homeY + Math.sin(ang) * r;
+                }
+
+                const toTx = (npc.targetX ?? npc.homeX) - npc.x;
+                const toTy = (npc.targetY ?? npc.homeY) - npc.y;
+                const distToTarget = Math.hypot(toTx, toTy);
+                if (distToTarget > 3 && !gameState.isDialogueOpen) {
+                    const step = Math.min(distToTarget, (npc.speed || 35) * dt);
+                    npc.x += (toTx / distToTarget) * step;
+                    npc.y += (toTy / distToTarget) * step;
+                    npc.visionAngle = Math.atan2(toTy, toTx);
+                    resolveCircleObstacleCollision(npc, 14);
+                }
+
+                // Если NPC ушёл слишком далеко от своей зоны — плавно возвращаем
+                const distHome = Math.hypot(npc.x - npc.homeX, npc.y - npc.homeY);
+                if (distHome > (npc.moveRadius || 30) + 40) {
+                    npc.targetX = npc.homeX;
+                    npc.targetY = npc.homeY;
                 }
 
                 if (npc.hasVision && gameState.caughtCooldown <= 0) {
                     const dx = p.x - npc.x;
                     const dy = p.y - npc.y;
                     const dist = Math.hypot(dx, dy);
-                    const effectiveRange = p.stealthMode ? CFG.VISION_SPOT_STEALTH : (p.sprintMode ? npc.visionRange * 1.12 : npc.visionRange);
+                    const effectiveRange = Math.max(20, p.stealthMode ? CFG.VISION_SPOT_STEALTH : (p.sprintMode ? npc.visionRange * 1.12 : npc.visionRange));
                     if (dist <= effectiveRange) {
                         const angToPlayer = Math.atan2(dy, dx);
                         let diff = Math.abs(angToPlayer - npc.visionAngle);
                         while (diff > Math.PI) diff = Math.abs(diff - Math.PI * 2);
                         if (diff <= npc.visionFov * 0.5 && !isLineBlocked(npc.x, npc.y, p.x, p.y)) {
-                            const suspiciousAct = (npc.id === 'director' && p.sprintMode) || (npc.id === 'teacher' && phase.isLesson && dist > 140);
+                            const suspiciousAct = (npc.id === 'director' && p.sprintMode) || (npc.id === 'teacher' && phase.lessonType === 'math' && dist > 140);
                             if (suspiciousAct || p.sprintMode) {
-                                const factor = 1 - (dist / effectiveRange) * 0.5;
+                                const factor = Math.max(0.1, 1 - (dist / effectiveRange) * 0.5);
                                 const rate = (p.sprintMode ? CFG.VISION_SPOT_RUN : CFG.VISION_SPOT_STEALTH) * factor;
                                 maxThreat = Math.max(maxThreat, rate);
                                 spottingNpc = npc;
@@ -1234,12 +1279,12 @@
                 document.getElementById('desktopInteractText').textContent = best.label;
                 mIcon.textContent = best.icon;
                 mLabel.textContent = best.label.split(':')[0];
-                mBtn.className = 'h-14 px-3.5 min-w-[4rem] rounded-3xl bg-amber-400 text-slate-950 border-2 border-amber-200 shadow-2xl flex flex-col items-center justify-center transition active:scale-95';
+                mBtn.className = 'h-16 px-4 min-w-[4.5rem] rounded-3xl bg-amber-400 text-slate-950 border-2 border-amber-200 shadow-2xl flex flex-col items-center justify-center transition active:scale-95';
             } else {
                 deskPrompt.classList.add('hidden');
                 mIcon.textContent = '👀';
                 mLabel.textContent = 'Осмотр';
-                mBtn.className = 'h-14 px-3.5 min-w-[4rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md';
+                mBtn.className = 'h-16 px-4 min-w-[4.5rem] rounded-3xl bg-slate-800/80 text-slate-300 border-2 border-white/20 shadow-2xl flex flex-col items-center justify-center transition active:scale-95 backdrop-blur-md';
             }
         }
 
@@ -1248,8 +1293,10 @@
 
         function resizeCanvas() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.floor(window.innerWidth * dpr);
-            canvas.height = Math.floor(window.innerHeight * dpr);
+            const w = Math.max(1, window.innerWidth);
+            const h = Math.max(1, window.innerHeight);
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         window.addEventListener('resize', resizeCanvas);
@@ -1272,7 +1319,8 @@
         }
 
         function drawCharacter25D(ent, name, bodyColor, hairColor, walkCycle = 0, speechBubble = '') {
-            const bob = Math.sin(walkCycle) * 3;
+            if (!Number.isFinite(ent.x) || !Number.isFinite(ent.y)) return;
+            const bob = Math.sin(walkCycle || 0) * 3;
             ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
             ctx.beginPath();
             ctx.ellipse(ent.x, ent.y + 6, 15, 7, 0, 0, Math.PI * 2);
@@ -1280,7 +1328,11 @@
 
             ctx.fillStyle = bodyColor;
             ctx.beginPath();
-            ctx.roundRect(ent.x - 11, ent.y - 24 + bob, 22, 24, 7);
+            if (ctx.roundRect) {
+                ctx.roundRect(ent.x - 11, ent.y - 24 + bob, 22, 24, 7);
+            } else {
+                ctx.rect(ent.x - 11, ent.y - 24 + bob, 22, 24);
+            }
             ctx.fill();
 
             ctx.fillStyle = '#fde68a';
@@ -1296,7 +1348,7 @@
             ctx.font = '800 11px Nunito,sans-serif';
             ctx.textAlign = 'center';
             ctx.fillStyle = '#0f172a';
-            ctx.fillRect(ent.x - 42, ent.y - 58 + bob, 84, 15);
+            ctx.fillRect(ent.x - 46, ent.y - 58 + bob, 92, 15);
             ctx.fillStyle = '#ffffff';
             ctx.fillText(name, ent.x, ent.y - 47 + bob);
 
@@ -1306,7 +1358,11 @@
                 const w = Math.max(70, ctx.measureText(txt).width + 16);
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
                 ctx.beginPath();
-                ctx.roundRect(ent.x - w / 2, ent.y - 82 + bob, w, 20, 8);
+                if (ctx.roundRect) {
+                    ctx.roundRect(ent.x - w / 2, ent.y - 82 + bob, w, 20, 8);
+                } else {
+                    ctx.rect(ent.x - w / 2, ent.y - 82 + bob, w, 20);
+                }
                 ctx.fill();
                 ctx.fillStyle = '#0f172a';
                 ctx.fillText(txt, ent.x, ent.y - 68 + bob);
@@ -1314,7 +1370,8 @@
         }
 
         function render() {
-            const vw = window.innerWidth, vh = window.innerHeight;
+            const vw = Math.max(1, window.innerWidth);
+            const vh = Math.max(1, window.innerHeight);
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, vw, vh);
 
@@ -1322,8 +1379,8 @@
             const zoom = Math.min(1, Math.max(0.68, vw / 1000));
             const viewW = vw / zoom;
             const viewH = vh / zoom;
-            const camX = Math.max(0, Math.min(WORLD_W - viewW, p.x - viewW / 2));
-            const camY = Math.max(0, Math.min(WORLD_H - viewH, p.y - viewH / 2));
+            const camX = Math.max(0, Math.min(Math.max(0, WORLD_W - viewW), p.x - viewW / 2));
+            const camY = Math.max(0, Math.min(Math.max(0, WORLD_H - viewH), p.y - viewH / 2));
 
             ctx.save();
             ctx.scale(zoom, zoom);
@@ -1351,14 +1408,15 @@
             }
 
             for (const npc of NPCS) {
-                if (!npc.hasVision) continue;
-                const grad = ctx.createRadialGradient(npc.x, npc.y, 10, npc.x, npc.y, npc.visionRange);
+                if (!npc.hasVision || !Number.isFinite(npc.x) || !Number.isFinite(npc.y)) continue;
+                const range = Math.max(20, npc.visionRange || 200);
+                const grad = ctx.createRadialGradient(npc.x, npc.y, 10, npc.x, npc.y, range);
                 grad.addColorStop(0, 'rgba(244, 63, 94, 0.26)');
                 grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.moveTo(npc.x, npc.y);
-                ctx.arc(npc.x, npc.y, npc.visionRange, npc.visionAngle - npc.visionFov / 2, npc.visionAngle + npc.visionFov / 2);
+                ctx.arc(npc.x, npc.y, range, npc.visionAngle - npc.visionFov / 2, npc.visionAngle + npc.visionFov / 2);
                 ctx.closePath();
                 ctx.fill();
             }
@@ -1382,16 +1440,21 @@
 
         let lastTs = performance.now();
         function gameLoop(now) {
-            const dt = Math.min(0.05, (now - lastTs) / 1000) || 0.016;
-            lastTs = now;
-            if (gameState.started) {
-                updatePhase(dt);
-                updatePlayer(dt);
-                updateNpcsAndVision(dt);
-                updateNearbyPrompt();
-                updateHud();
+            try {
+                const rawDt = (now - lastTs) / 1000;
+                const dt = (Number.isFinite(rawDt) && rawDt > 0) ? Math.min(0.05, rawDt) : 0.016;
+                lastTs = now;
+                if (gameState.started) {
+                    updatePhase(dt);
+                    updatePlayer(dt);
+                    updateNpcsAndVision(dt);
+                    updateNearbyPrompt();
+                    updateHud();
+                }
+                render();
+            } catch (err) {
+                console.error('GameLoop error:', err);
             }
-            render();
             requestAnimationFrame(gameLoop);
         }
 
@@ -1403,9 +1466,10 @@
                 sfx.init();
                 sfx.playReward();
                 gameState.started = true;
+                lastTs = performance.now();
                 if (helpModal) helpModal.classList.add('hidden');
                 showToast('🔔 Добро пожаловать в средний класс! Удачного дня!', 'good');
-                updateHud();
+                updateHud(true);
             };
             if (btnStart) {
                 btnStart.addEventListener('click', startAction);
@@ -1515,7 +1579,7 @@
         }
 
         bindEvents();
-        updateHud();
+        updateHud(true);
         requestAnimationFrame(gameLoop);
     </script>
 </body>
